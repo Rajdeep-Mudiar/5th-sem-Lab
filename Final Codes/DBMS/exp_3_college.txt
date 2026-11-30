@@ -1,0 +1,59 @@
+USE college;
+
+INSERT INTO Department VALUES
+    (1, 'Computer'), (2, 'Electronics'), (3, 'Mechanical'),
+    (4, 'Civil'), (5, 'Electrical');
+
+INSERT INTO Student (sid, sname, sex, dob, dno, grade) VALUES
+    (101, 'Aarav', 'M', '2004-03-15', 1, 'A'),
+    (102, 'Priya', 'F', '2003-11-02', 1, 'A+'),
+    (103, 'Rohan', 'M', '2005-01-20', 2, 'B'),
+    (104, 'Sneha', 'F', '2004-07-19', 3, 'A'),
+    (105, 'Vikram', 'M', '2003-05-10', 1, 'B+');
+
+INSERT INTO Faculty VALUES
+    (201, 'Dr. Sharma', 'Professor', 85000.00, 1),
+    (202, 'Prof. Das', 'Associate Professor', 65000.00, 1),
+    (203, 'Prof. Kalita', 'Assistant Professor', 45000.00, 2),
+    (204, 'Mr. Baruah', 'Lecturer', 22000.00, 3),
+    (205, 'Dr. Deka', 'Professor', 90000.00, 2);
+
+INSERT INTO Course VALUES
+    (301, 'DBMS', 4, 1),
+    (302, 'Operating Systems', 4, 1),
+    (303, 'Digital Electronics', 3, 2),
+    (304, 'Thermodynamics', 4, 3),
+    (305, 'Structural Analysis', 3, 4);
+
+INSERT INTO Register VALUES
+    (101, 301, 5), (102, 301, 5), (103, 303, 3),
+    (104, 304, 5), (105, 302, 5);
+
+INSERT INTO Teaching VALUES
+    (201, 301, 5), (202, 302, 5), (203, 303, 3),
+    (204, 304, 5), (205, 303, 3);
+
+INSERT INTO Hostel VALUES
+    (1, 'Brahmaputra Hostel', 250),
+    (2, 'Kameng Hostel', 200),
+    (3, 'Manas Hostel', 180),
+    (4, 'Subansiri Hostel', 220),
+    (5, 'Dhansiri Hostel', 150);
+
+SELECT * FROM Student ORDER BY dob ASC;
+
+SELECT s.*
+FROM Student s
+INNER JOIN Department d ON s.dno = d.dno
+WHERE d.dname = 'Computer';
+
+SELECT * FROM Faculty ORDER BY salary DESC;
+
+SELECT dno, COUNT(sid) AS total_students
+FROM Student
+GROUP BY dno;
+
+SELECT dno, COUNT(f_id) AS total_faculties
+FROM Faculty
+WHERE salary > 25000
+GROUP BY dno;

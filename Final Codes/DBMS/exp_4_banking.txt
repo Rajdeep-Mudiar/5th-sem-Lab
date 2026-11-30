@@ -1,0 +1,108 @@
+USE bank;
+
+CREATE TABLE customer (
+    cid INT PRIMARY KEY,
+    cname VARCHAR(50) NOT NULL,
+    loc VARCHAR(50) NOT NULL,
+    sex CHAR(1) CHECK (sex IN ('M', 'F', 'O')),
+    dob DATE NOT NULL
+);
+
+CREATE TABLE Bank_brn (
+    bcode INT PRIMARY KEY,
+    bloc VARCHAR(50) NOT NULL,
+    bsate VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Deposit (
+    Dacno INT PRIMARY KEY,
+    dtype VARCHAR(30) DEFAULT 'Savings',
+    ddate DATE NOT NULL,
+    damt DECIMAL(12, 2) CHECK (damt >= 0)
+);
+
+CREATE TABLE Loan (
+    Lacno INT PRIMARY KEY,
+    ltype VARCHAR(30) NOT NULL,
+    ldate DATE NOT NULL,
+    lamt DECIMAL(12, 2) CHECK (lamt > 0)
+);
+
+CREATE TABLE Accounts_in (
+    Bcode INT,
+    cid INT,
+    PRIMARY KEY (Bcode, cid),
+    FOREIGN KEY (Bcode) REFERENCES Bank_brn(bcode),
+    FOREIGN KEY (cid) REFERENCES customer(cid)
+);
+
+CREATE TABLE depositor (
+    cid INT,
+    dacno INT,
+    PRIMARY KEY (cid, dacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (dacno) REFERENCES Deposit(Dacno)
+);
+
+CREATE TABLE borrower (
+    cid INT,
+    lacno INT,
+    PRIMARY KEY (cid, lacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (lacno) REFERENCES Loan(Lacno)
+);
+
+SHOW TABLES;
+
+INSERT INTO customer VALUES
+    (1, 'Rahul', 'Mumbai', 'M', '1990-04-12'),
+    (2, 'Ananya', 'Mumbai', 'F', '1995-08-23'),
+    (3, 'Sourav', 'Kolkata', 'M', '1988-12-05'),
+    (4, 'Arjun', 'Kolkata', 'M', '1992-06-18'),
+    (5, 'Meera', 'Chennai', 'F', '1998-01-30');
+
+INSERT INTO Bank_brn VALUES
+    (10, 'Andheri', 'Maharashtra'),
+    (20, 'Bandra', 'Maharashtra'),
+    (30, 'Salt Lake', 'West Bengal'),
+    (40, 'Adyar', 'Tamil Nadu'),
+    (50, 'Connaught Place', 'Delhi');
+
+INSERT INTO Deposit VALUES
+    (1001, 'Savings', '2023-01-15', 50000.00),
+    (1002, 'Fixed Deposit', '2023-02-20', 200000.00),
+    (1003, 'Recurring Deposit', '2023-03-10', 15000.00),
+    (1004, 'Savings', '2023-05-05', 75000.00),
+    (1005, 'Current', '2023-07-12', 120000.00);
+
+INSERT INTO Loan VALUES
+    (2001, 'Home Loan', '2022-06-01', 2500000.00),
+    (2002, 'Car Loan', '2023-01-10', 600000.00),
+    (2003, 'Education Loan', '2021-08-15', 400000.00),
+    (2004, 'Personal Loan', '2023-04-20', 150000.00),
+    (2005, 'Home Loan', '2022-11-11', 3000000.00);
+
+INSERT INTO Accounts_in VALUES
+    (10, 1), (20, 2), (30, 3), (30, 4), (40, 5);
+
+INSERT INTO depositor VALUES
+    (1, 1001), (2, 1002), (3, 1003), (4, 1004), (5, 1005);
+
+INSERT INTO borrower VALUES
+    (1, 2001), (2, 2002), (3, 2003), (4, 2004), (5, 2005);
+
+SELECT * FROM Bank_brn;
+
+SELECT * FROM customer WHERE loc = 'Mumbai';
+
+SELECT * FROM customer WHERE loc = 'Kolkata' AND sex = 'M';
+
+SELECT bsate, COUNT(bcode) AS branch_count
+FROM Bank_brn
+GROUP BY bsate
+HAVING COUNT(bcode) > 1;
+
+SELECT DISTINCT dtype AS deposit_scheme FROM Deposit;
+
+DELETE FROM borrower;
+SELECT * FROM borrower;

@@ -1,0 +1,71 @@
+USE college;
+
+SELECT s.sname, e.subject, e.score
+FROM Student s
+INNER JOIN ExamMarks e ON s.roll_no = e.roll_no
+ORDER BY s.sname, e.subject;
+
+SELECT d.dname, f.fname
+FROM Department d
+LEFT JOIN Faculty f ON d.dno = f.dno
+ORDER BY d.dno, f.f_id;
+
+SELECT s.sname
+FROM Student s
+LEFT JOIN ExamMarks e ON s.roll_no = e.roll_no
+WHERE e.roll_no IS NULL;
+
+SELECT f.fname, d.dname, f.salary
+FROM Faculty f
+INNER JOIN Department d ON f.dno = d.dno
+WHERE f.salary > 50000
+ORDER BY f.salary DESC;
+
+SELECT s.sname, COUNT(e.subject) AS exam_entries
+FROM Student s
+LEFT JOIN ExamMarks e ON s.roll_no = e.roll_no
+GROUP BY s.roll_no, s.sname
+ORDER BY s.roll_no;
+
+SELECT d.dname, f.fname, f.salary
+FROM Department d
+INNER JOIN (
+    SELECT dno, MAX(salary) AS max_salary
+    FROM Faculty
+    GROUP BY dno
+) m ON d.dno = m.dno
+INNER JOIN Faculty f
+    ON f.dno = m.dno AND f.salary = m.max_salary
+ORDER BY d.dno;
+
+SELECT f1.fname AS employee_1, f2.fname AS employee_2, d.dname
+FROM Faculty f1
+INNER JOIN Faculty f2
+    ON f1.dno = f2.dno AND f1.f_id < f2.f_id
+INNER JOIN Department d ON f1.dno = d.dno
+ORDER BY d.dno, f1.f_id;
+
+SELECT COUNT(*) AS cross_join_rows
+FROM Student
+CROSS JOIN Department;
+
+SELECT d.dname
+FROM Department d
+LEFT JOIN Faculty f ON d.dno = f.dno
+WHERE f.f_id IS NULL
+ORDER BY d.dno;
+
+-- MySQL does not support FULL OUTER JOIN directly.
+SELECT d.dname, f.fname
+FROM Department d
+FULL OUTER JOIN Faculty f ON d.dno = f.dno;
+
+-- A common workaround is combining LEFT JOIN and RIGHT JOIN using UNION.
+SELECT d.dname, f.fname
+FROM Department d
+LEFT JOIN Faculty f ON d.dno = f.dno
+UNION
+SELECT d.dname, f.fname
+FROM Department d
+RIGHT JOIN Faculty f ON d.dno = f.dno
+ORDER BY dname, fname;

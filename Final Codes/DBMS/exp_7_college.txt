@@ -1,0 +1,112 @@
+USE college;
+
+ALTER TABLE Student
+    ADD COLUMN roll_no VARCHAR(12) UNIQUE;
+ALTER TABLE Student
+    ADD COLUMN city VARCHAR(50) DEFAULT 'Guwahati';
+ALTER TABLE Student
+    ADD COLUMN marks INT CHECK (marks BETWEEN 0 AND 100);
+
+UPDATE Student SET roll_no = 'CS2401', city = 'Guwahati', marks = 88 WHERE sid = 101;
+UPDATE Student SET roll_no = 'CS2402', city = 'Guwahati', marks = 91 WHERE sid = 102;
+UPDATE Student SET roll_no = 'CS2403', city = 'Tezpur',   marks = 74 WHERE sid = 103;
+UPDATE Student SET roll_no = 'CS2404', city = 'Guwahati', marks = 67 WHERE sid = 104;
+UPDATE Student SET roll_no = 'CS2405', city = 'Jorhat',   marks = 79 WHERE sid = 105;
+
+INSERT INTO Student (sid, sname, sex, dob, dno, grade, hid, roll_no, city, marks)
+VALUES (106, 'Ananya', 'F', '2004-09-09', 1, 'A+', 1, 'CS2406', 'Guwahati', 95);
+
+CREATE TABLE ExamMarks (
+    roll_no VARCHAR(12),
+    subject VARCHAR(30),
+    score INT CHECK (score BETWEEN 0 AND 100),
+    PRIMARY KEY (roll_no, subject),
+    FOREIGN KEY (roll_no) REFERENCES Student(roll_no)
+);
+
+INSERT INTO ExamMarks VALUES
+    ('CS2401', 'DBMS', 92), ('CS2401', 'Python', 88),
+    ('CS2402', 'DBMS', 85), ('CS2402', 'Python', 94),
+    ('CS2403', 'DBMS', 68), ('CS2403', 'Python', 72),
+    ('CS2404', 'DBMS', 74),
+    ('CS2405', 'DBMS', 90), ('CS2405', 'Python', 81);
+
+CREATE TABLE CourseDetails (
+    cid INT PRIMARY KEY,
+    syllabus VARCHAR(100) NOT NULL,
+    duration_weeks INT DEFAULT 16 CHECK (duration_weeks > 0),
+    FOREIGN KEY (cid) REFERENCES Course(cid)
+);
+
+INSERT INTO CourseDetails VALUES
+    (301, 'Relational algebra, SQL, normalization, transactions', 16),
+    (302, 'Processes, scheduling, memory management', 16),
+    (303, 'Logic gates, combinational and sequential circuits', 12),
+    (304, 'Laws of thermodynamics and cycles', 14),
+    (305, 'Structural analysis and design', 14);
+
+DESCRIBE Student;
+DESCRIBE ExamMarks;
+DESCRIBE CourseDetails;
+
+-- (i) Students from Guwahati in descending order of marks
+SELECT sid, sname, city, marks
+FROM Student
+WHERE city = 'Guwahati'
+ORDER BY marks DESC;
+
+-- (ii) Number of students in each course with score at least 70
+SELECT subject AS course, COUNT(*) AS students_above_70
+FROM ExamMarks
+WHERE score >= 70
+GROUP BY subject;
+
+-- (iii) Second-highest distinct marks using a subquery
+SELECT MAX(marks) AS second_highest
+FROM Student
+WHERE marks < (SELECT MAX(marks) FROM Student);
+
+-- (iv) Employees earning more than the average salary
+SELECT fname, salary
+FROM Faculty
+WHERE salary > (SELECT AVG(salary) FROM Faculty)
+ORDER BY salary DESC;
+
+-- (v) Students whose Roll_No appears in ExamMarks with Score >= 90
+SELECT DISTINCT s.roll_no, s.sname
+FROM Student s
+WHERE s.roll_no IN (SELECT roll_no FROM ExamMarks WHERE score >= 90)
+ORDER BY s.roll_no;
+
+-- (vi) Departments having no employees using NOT EXISTS
+SELECT dno, dname
+FROM Department d
+WHERE NOT EXISTS (SELECT 1 FROM Faculty f WHERE f.dno = d.dno);
+
+-- (vii) Highest-paid employee in each department using a correlated subquery
+SELECT f.fname, f.dno, f.salary
+FROM Faculty f
+WHERE f.salary = (
+    SELECT MAX(f2.salary)
+    FROM Faculty f2
+    WHERE f2.dno = f.dno
+)
+ORDER BY f.dno;
+
+-- (viii) Students with scores in both DBMS and Python using nested queries
+SELECT s.roll_no, s.sname
+FROM Student s
+WHERE s.roll_no IN (SELECT roll_no FROM ExamMarks WHERE subject = 'DBMS')
+  AND s.roll_no IN (SELECT roll_no FROM ExamMarks WHERE subject = 'Python')
+ORDER BY s.roll_no;
+
+-- (ix) Verify the CourseDetails foreign-key relationship
+SELECT c.cname, cd.syllabus, cd.duration_weeks
+FROM Course c
+INNER JOIN CourseDetails cd ON c.cid = cd.cid
+ORDER BY c.cid;
+
+-- (x) Deleting a parent row while child records exist
+SELECT COUNT(*) AS students_in_dept1 FROM Student WHERE dno = 1;
+SELECT COUNT(*) AS faculty_in_dept1 FROM Faculty WHERE dno = 1;
+DELETE FROM Department WHERE dno = 1;

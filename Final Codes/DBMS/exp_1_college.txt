@@ -1,0 +1,70 @@
+CREATE DATABASE college;
+USE college;
+
+CREATE TABLE Department (
+dno INT PRIMARY KEY,
+dname VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE Student (
+sid INT PRIMARY KEY,
+sname VARCHAR(50) NOT NULL,
+sex CHAR(1) CHECK (sex IN ('M', 'F', 'O')),
+dob DATE NOT NULL,
+dno INT,
+FOREIGN KEY (dno) REFERENCES Department(dno)
+);
+
+CREATE TABLE Faculty (
+f_id INT PRIMARY KEY,
+fname VARCHAR(50) NOT NULL,
+designation VARCHAR(50) DEFAULT 'Assistant Professor',
+salary DECIMAL(10, 2) CHECK (salary > 0),
+dno INT,
+FOREIGN KEY (dno) REFERENCES Department(dno)
+);
+
+CREATE TABLE Course (
+cid INT PRIMARY KEY,
+cname VARCHAR(50) NOT NULL UNIQUE,
+credits INT CHECK (credits BETWEEN 1 AND 6),
+dno INT,
+FOREIGN KEY (dno) REFERENCES Department(dno)
+);
+
+CREATE TABLE Register (
+sid INT,
+cid INT,
+sem INT DEFAULT 1,
+PRIMARY KEY (sid, cid),
+FOREIGN KEY (sid) REFERENCES Student(sid),
+FOREIGN KEY (cid) REFERENCES Course(cid)
+);
+
+CREATE TABLE Teaching (
+f_id INT,
+cid INT,
+sem INT DEFAULT 1,
+PRIMARY KEY (f_id, cid),
+FOREIGN KEY (f_id) REFERENCES Faculty(f_id),
+FOREIGN KEY (cid) REFERENCES Course(cid)
+);
+
+CREATE TABLE Hostel (
+hid INT PRIMARY KEY,
+hname VARCHAR(50) NOT NULL UNIQUE,
+seats INT DEFAULT 100 CHECK (seats > 0)
+);
+
+SHOW TABLES;
+
+DESCRIBE Department;
+DESCRIBE Student;
+DESCRIBE Faculty;
+DESCRIBE Course;
+DESCRIBE Register;
+DESCRIBE Teaching;
+DESCRIBE Hostel;
+
+ALTER TABLE Student ADD COLUMN grade CHAR(2);
+DESCRIBE Student;

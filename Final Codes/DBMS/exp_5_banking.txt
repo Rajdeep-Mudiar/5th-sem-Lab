@@ -1,0 +1,60 @@
+USE bank;
+
+INSERT INTO Bank_brn VALUES (60, 'Chennai', 'Tamil Nadu');
+INSERT INTO customer VALUES (6, 'Rahul', 'Chennai', 'M', '1994-03-11');
+INSERT INTO Deposit VALUES
+    (1006, 'Savings', '2023-09-01', 10000.00),
+    (1007, 'Savings', '2023-09-05', 30000.00);
+INSERT INTO Accounts_in VALUES (60, 6);
+INSERT INTO depositor VALUES (1, 1006), (6, 1007);
+INSERT INTO borrower VALUES
+    (1, 2001), (2, 2002), (3, 2003), (4, 2004), (5, 2005);
+
+SELECT Dacno, damt
+FROM Deposit
+WHERE damt = (SELECT MAX(damt) FROM Deposit);
+
+SELECT Dacno, damt
+FROM Deposit
+WHERE dtype = 'Savings'
+  AND damt = (SELECT MIN(damt) FROM Deposit WHERE dtype = 'Savings');
+
+SELECT c.*
+FROM customer c
+INNER JOIN Accounts_in a ON c.cid = a.cid
+INNER JOIN Bank_brn b ON a.Bcode = b.bcode
+WHERE b.bloc = 'Chennai';
+
+SELECT c.cid, c.cname, COUNT(d.dacno) AS account_count
+FROM customer c
+INNER JOIN depositor d ON c.cid = d.cid
+GROUP BY c.cid, c.cname
+HAVING COUNT(d.dacno) > 1;
+
+SELECT DISTINCT c1.cid, c1.cname, d1.dacno
+FROM customer c1
+INNER JOIN depositor d1 ON c1.cid = d1.cid
+INNER JOIN customer c2 ON c1.cname = c2.cname
+INNER JOIN depositor d2 ON c2.cid = d2.cid
+WHERE d1.dacno <> d2.dacno;
+
+SELECT c.cname, dep.damt
+FROM customer c
+INNER JOIN depositor d ON c.cid = d.cid
+INNER JOIN Deposit dep ON d.dacno = dep.Dacno
+WHERE dep.damt = (SELECT MAX(damt) FROM Deposit);
+
+SELECT c.cid, c.cname, l.lamt
+FROM customer c
+INNER JOIN borrower b ON c.cid = b.cid
+INNER JOIN Loan l ON b.lacno = l.Lacno
+WHERE l.ltype = 'Home Loan'
+  AND l.lamt = (SELECT MAX(lamt) FROM Loan WHERE ltype = 'Home Loan');
+
+SELECT c.cid, c.cname, d.dacno
+FROM customer c
+LEFT OUTER JOIN depositor d ON c.cid = d.cid;
+
+SELECT c.cid, c.cname, d.dacno
+FROM customer c
+RIGHT OUTER JOIN depositor d ON c.cid = d.cid;

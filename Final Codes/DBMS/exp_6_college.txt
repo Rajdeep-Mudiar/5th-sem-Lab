@@ -1,0 +1,33 @@
+USE college;
+
+ALTER TABLE Student ADD COLUMN hid INT;
+ALTER TABLE Student ADD FOREIGN KEY (hid) REFERENCES Hostel(hid);
+UPDATE Student SET hid = 1 WHERE sid IN (101, 102);
+UPDATE Student SET hid = 2 WHERE sid IN (103, 104, 105);
+
+SELECT s.sid, s.sname, s.dob
+FROM Student s
+INNER JOIN Register r ON s.sid = r.sid
+INNER JOIN Course c ON r.cid = c.cid
+WHERE c.cname = 'DBMS';
+
+SELECT s.sid, s.sname, s.dob
+FROM Student s
+INNER JOIN Register r ON s.sid = r.sid
+INNER JOIN Course c ON r.cid = c.cid
+INNER JOIN Hostel h ON s.hid = h.hid
+WHERE c.cname = 'DBMS' AND h.hname = 'Brahmaputra Hostel';
+
+SELECT f.fname
+FROM Faculty f
+INNER JOIN Teaching t ON f.f_id = t.f_id
+INNER JOIN Course c ON t.cid = c.cid
+WHERE c.cname = 'DBMS';
+
+SELECT s.sid, s.sname, r.cid, r.sem
+FROM Student s
+LEFT OUTER JOIN Register r ON s.sid = r.sid;
+
+SELECT s.sid, s.sname, r.cid, r.sem
+FROM Student s
+RIGHT OUTER JOIN Register r ON s.sid = r.sid;

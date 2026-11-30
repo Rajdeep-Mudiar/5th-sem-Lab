@@ -1,0 +1,74 @@
+CREATE DATABASE bank;
+USE bank;
+
+CREATE TABLE customer (
+    cid INT PRIMARY KEY,
+    cname VARCHAR(50) NOT NULL,
+    loc VARCHAR(50) NOT NULL,
+    sex CHAR(1) CHECK (sex IN ('M', 'F', 'O')),
+    dob DATE NOT NULL
+);
+
+CREATE TABLE Bank_brn (
+    bcode INT PRIMARY KEY,
+    bloc VARCHAR(50) NOT NULL,
+    bsate VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Deposit (
+    Dacno INT PRIMARY KEY,
+    dtype VARCHAR(50) DEFAULT 'Savings',
+    ddate DATE NOT NULL,
+    damt DECIMAL(10, 2) CHECK (damt >= 0)
+);
+
+CREATE TABLE Loan (
+    Lacno INT PRIMARY KEY,
+    ltype VARCHAR(30) NOT NULL,
+    ldate DATE NOT NULL,
+    lamt DECIMAL(12, 2) CHECK (lamt > 0)
+);
+
+CREATE TABLE Accounts_in (
+    Bcode INT,
+    cid INT,
+    PRIMARY KEY (Bcode, cid),
+    FOREIGN KEY (Bcode) REFERENCES Bank_brn(bcode),
+    FOREIGN KEY (cid) REFERENCES customer(cid)
+);
+
+CREATE TABLE depositor (
+    cid INT,
+    dacno INT,
+    PRIMARY KEY (cid, dacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (dacno) REFERENCES Deposit(Dacno)
+);
+
+CREATE TABLE borrower (
+    cid INT,
+    lacno INT,
+    PRIMARY KEY (cid, lacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (lacno) REFERENCES Loan(Lacno)
+);
+
+SHOW TABLES;
+
+DESCRIBE customer;
+DESCRIBE Bank_brn;
+DESCRIBE Deposit;
+DESCRIBE Accounts_in;
+DESCRIBE Loan;
+DESCRIBE depositor;
+DESCRIBE borrower;
+
+DROP TABLE borrower;
+DROP TABLE depositor;
+DROP TABLE Accounts_in;
+DROP TABLE Loan;
+DROP TABLE Deposit;
+DROP TABLE Bank_brn;
+DROP TABLE customer;
+
+SHOW TABLES;
