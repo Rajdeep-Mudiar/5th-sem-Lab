@@ -1,0 +1,36 @@
+#include<stdio.h>
+int main(){
+	int WT[20],BT[20],TAT[20];
+	int avg_wt,avg_tat;
+	
+	int n;
+	printf("ENTER THE NUMBER OF PROCESS");
+	scanf("%d",&n);
+	
+	printf("ENTER THE BURST TIME: \n");
+	for(int i =0;i<n;i++){
+		printf("P%d:",i+1);
+		scanf("%d",&BT[i]);
+	}
+	
+	
+	WT[0] = 0;
+	for(int i=1;i<n;i++){
+		WT[i] = WT[i-1] + BT[i-1];
+	}
+	
+	for(int i=0;i<n;i++){
+		TAT[i] = WT[i] +BT[i];
+		
+		avg_tat += TAT[i];
+		avg_wt += WT[i];
+	}
+	
+	printf("\n PROCESS | \t BURST TIME |\t TURN AROUND TIME| \t WAITING TIME \n");
+	for(int i = 0;i<n;i++){
+		printf(" \t P%d \t\t %d \t\t %d \t\t %d \n", i+1,BT[i],TAT[i],WT[i]);
+	
+	}
+	printf("average waiting time : %d \n", avg_wt/n);
+	printf("average turn around time : %d \n", avg_tat/n);
+}

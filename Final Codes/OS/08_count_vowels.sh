@@ -22,7 +22,7 @@ do
             ((consonants++))
             ;;
         [0-9])
-            ((digits++))
+            ((digits++))    
             ;;
         " ")
             ((spaces++))

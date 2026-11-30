@@ -1,0 +1,108 @@
+#include<stdio.h>
+int main(){
+	int max[20][20],alloc[20][20],need[20][20];
+	
+	int avail[20],work[20],finish[20]={0};
+	
+	int p,r;
+	printf("no of process: ");
+	scanf("%d",&p);
+	printf("no of resources: ");
+	scanf("%d",&r);
+	
+	printf("enter the allocated res: \n");
+	for(int i=0;i<p;i++){
+		printf("P%d = ",i+1);
+		for(int j=0;j<r;j++){
+			scanf("%d",&alloc[i][j]);
+		}
+	}
+	
+	printf("enter the max res: \n");
+	for(int i=0;i<p;i++){
+		printf("P%d = ",i+1);
+		for(int j=0;j<r;j++){
+			scanf("%d",&max[i][j]);
+		}
+	}
+	
+	//calculation of need matrix
+	for(int i=0;i<p;i++){
+		for(int j=0;j<r;j++){
+			need[i][j] = max[i][j] - alloc[i][j];
+		}
+	}
+	
+	
+	//temp work and input available resources
+	printf("enter the available resources");
+	for(int j=0;j<r;j++){
+		scanf("%d",&avail[j]);
+		work[j] = avail[j];
+	}
+	
+	int flag;
+	int found;
+	int safe[20];
+	int count =0;
+	
+	while(count<p){
+		found=0;
+		for(int i=0;i<p;i++){
+			if(finish[i] ==  0){
+				flag = 1;
+				for(int j=0;j<r;j++){
+					if(need[i][j] > work[j]){
+						flag = 0;
+						break;
+					}
+				}
+				if(flag == 1){
+					for(int j=0;j<r;j++){
+						work[j]+= alloc[i][j];
+					}
+					finish[i] = 1;
+					found = 1;
+					safe[count] = i;
+					count++;
+				}
+			}
+		if(found==0){
+			break;
+		}
+			
+			
+			
+		}
+	}
+	if(count == p){
+		printf("SYSTEM IS IN SAFE STATE: \n SEQUENCE: \n");
+		for(int i = 0;i<p;i++){
+			printf("P%d",safe[i]);
+			if(i<p-1){
+				printf("->");
+			}
+		
+		}
+		printf("\n");
+	}
+	else{
+		printf("SYSTEM IS NOT IN SAFE STATE \n" );
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,13 @@
+#!/bin/bash
+
+echo "Enter numbers:"
+read -a arr
+
+sorted=($(printf '%s\n' "${arr[@]}" | sort -nr | uniq))
+
+if [ ${#sorted[@]} -ge 2 ]
+then
+    echo "Second Largest = ${sorted[1]}"
+else
+    echo "Second largest number does not exist"
+fi
