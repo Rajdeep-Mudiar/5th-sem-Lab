@@ -28,13 +28,14 @@ Consider the database \texttt{CollegeLab} comprising relational tables \texttt{S
 \end{enumerate}
 
 \vspace{-0.15cm}
-\subsection*{1. Database Schema Setup \& Benchmark Data Insertion}
+\subsection*{Answers}
 
+\subsubsection*{Database Schema Setup \& Sample Data}
+\nopagebreak
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize,caption={Creating CollegeLab schema and populating benchmark records}]
 CREATE DATABASE IF NOT EXISTS CollegeLab;
 USE CollegeLab;
 
--- 1. Create relational tables with primary and foreign key constraints
 CREATE TABLE Students (
     Roll_No INT PRIMARY KEY, Name VARCHAR(50) NOT NULL,
     Address VARCHAR(60), Age INT, Course VARCHAR(50), Marks DECIMAL(5, 2)
@@ -53,7 +54,6 @@ CREATE TABLE Employee (
     CONSTRAINT fk_employee_dept FOREIGN KEY (Dept_No) REFERENCES Department(Dept_ID)
 );
 
--- 2. Populate benchmark records
 INSERT INTO Students (Roll_No, Name, Address, Age, Course, Marks) VALUES
 (1, 'Rahul', 'Guwahati', 20, 'MCA', 85), (2, 'Priya', 'Jorhat', 21, 'MCA', 92),
 (3, 'Amit', 'Dibrugarh', 22, 'BCA', 68), (4, 'Neha', 'Guwahati', 20, 'MCA', 78),
@@ -71,56 +71,119 @@ INSERT INTO Employee VALUES
 (203, 'Farah', 62000, 20), (204, 'Deep', 45000, 30), (205, 'Kabir', 70000, 20);
 \end{lstlisting}
 
-\newpage
+\subsubsection*{(i) Display students from Guwahati in descending order of marks}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT *
+FROM Students
+WHERE Address = 'Guwahati'
+ORDER BY Marks DESC;
+\end{lstlisting}
 
-\subsection*{2. Relational Queries, Subqueries, and Foreign Key Constraints (Exercises i--x)}
+\subsubsection*{(ii) Find the number of students in each course who scored at least 70}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT Course, COUNT(*) AS TotalStudents
+FROM Students
+WHERE Marks >= 70
+GROUP BY Course;
+\end{lstlisting}
 
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,caption={SQL commands for Exercises (i) through (x)}]
--- (i) Display students from Guwahati in descending order of marks
-SELECT * FROM Students WHERE Address = 'Guwahati' ORDER BY Marks DESC;
-
--- (ii) Find number of students in each course who scored at least 70
-SELECT Course, COUNT(*) AS TotalStudents FROM Students
-WHERE Marks >= 70 GROUP BY Course;
-
--- (iii) Display the second-highest distinct marks using a subquery
-SELECT MAX(Marks) AS SecondHighestMarks FROM Students
+\subsubsection*{(iii) Display the second-highest distinct marks using a subquery}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT MAX(Marks) AS SecondHighestMarks
+FROM Students
 WHERE Marks < (SELECT MAX(Marks) FROM Students);
+\end{lstlisting}
 
--- (iv) Find employees earning more than average salary of all employees
-SELECT Emp_ID, Emp_Name, Salary FROM Employee
+\subsubsection*{(iv) Find employees earning more than the average salary of all employees}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT Emp_ID, Emp_Name, Salary
+FROM Employee
 WHERE Salary > (SELECT AVG(Salary) FROM Employee);
+\end{lstlisting}
 
--- (v) List students whose Roll_No appears in ExamMarks with Score >= 90
-SELECT Roll_No, Name FROM Students
-WHERE Roll_No IN (SELECT Student_ID FROM ExamMarks WHERE Score >= 90);
+\subsubsection*{(v) List students whose \texttt{Roll\_No} appears in \texttt{ExamMarks} with \texttt{Score} $\ge 90$}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT Roll_No, Name
+FROM Students
+WHERE Roll_No IN (
+    SELECT Student_ID
+    FROM ExamMarks
+    WHERE Score >= 90
+);
+\end{lstlisting}
 
--- (vi) Find departments having no employees using NOT EXISTS
-SELECT d.Dept_ID, d.Dept_Name FROM Department d
-WHERE NOT EXISTS (SELECT 1 FROM Employee e WHERE e.Dept_No = d.Dept_ID);
+\subsubsection*{(vi) Find departments having no employees using \texttt{NOT EXISTS}}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT d.Dept_ID, d.Dept_Name
+FROM Department d
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Employee e
+    WHERE e.Dept_No = d.Dept_ID
+);
+\end{lstlisting}
 
--- (vii) Highest-paid employee in each department using correlated subquery
-SELECT e.Emp_ID, e.Emp_Name, e.Salary, e.Dept_No FROM Employee e
-WHERE e.Salary = (SELECT MAX(e2.Salary) FROM Employee e2 WHERE e2.Dept_No = e.Dept_No);
+\subsubsection*{(vii) Display the highest-paid employee in each department using a correlated subquery}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT e.Emp_ID, e.Emp_Name, e.Salary, e.Dept_No
+FROM Employee e
+WHERE e.Salary = (
+    SELECT MAX(e2.Salary)
+    FROM Employee e2
+    WHERE e2.Dept_No = e.Dept_No
+);
+\end{lstlisting}
 
--- (viii) List students with scores in both DBMS and Python using nested queries
-SELECT Roll_No, Name FROM Students
-WHERE Roll_No IN (SELECT Student_ID FROM ExamMarks WHERE Subject = 'DBMS')
-  AND Roll_No IN (SELECT Student_ID FROM ExamMarks WHERE Subject = 'Python');
+\subsubsection*{(viii) List students with scores in both DBMS and Python using nested queries}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+SELECT Roll_No, Name
+FROM Students
+WHERE Roll_No IN (
+    SELECT Student_ID
+    FROM ExamMarks
+    WHERE Subject = 'DBMS'
+)
+AND Roll_No IN (
+    SELECT Student_ID
+    FROM ExamMarks
+    WHERE Subject = 'Python'
+);
+\end{lstlisting}
 
--- (ix) Create CourseDetails table and establish foreign key relationship
+\subsubsection*{(ix) Create a \texttt{CourseDetails} table and establish a foreign key with \texttt{Students}}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 CREATE TABLE CourseDetails (
     Course_Name VARCHAR(50) PRIMARY KEY,
-    Duration_Years INT NOT NULL, Total_Credits INT NOT NULL
+    Duration_Years INT NOT NULL,
+    Total_Credits INT NOT NULL
 );
+
 INSERT INTO CourseDetails (Course_Name, Duration_Years, Total_Credits) VALUES
-('MCA', 2, 80), ('BCA', 3, 120);
+('MCA', 2, 80),
+('BCA', 3, 120);
 
-ALTER TABLE Students ADD CONSTRAINT fk_student_course
-FOREIGN KEY (Course) REFERENCES CourseDetails(Course_Name);
+ALTER TABLE Students
+ADD CONSTRAINT fk_student_course
+FOREIGN KEY (Course)
+REFERENCES CourseDetails(Course_Name);
+\end{lstlisting}
 
--- (x) Referential integrity verification: Attempting to delete a parent row
--- with referencing child records fails due to ON DELETE RESTRICT (Error 1451).
+\subsubsection*{(x) Explain why deleting a parent row may fail when child records exist}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+-- Parent-child referential integrity (Students.Roll_No -> ExamMarks.Student_ID):
+-- Deleting a parent row while referencing child rows exist fails with MySQL Error 1451
+-- (ON DELETE RESTRICT) to prevent orphan records. Delete child rows first or use
+-- ON DELETE CASCADE / ON DELETE SET NULL on the foreign key.
 -- DELETE FROM Students WHERE Roll_No = 1;
 \end{lstlisting}
 
@@ -187,5 +250,3 @@ FOREIGN KEY (Course) REFERENCES CourseDetails(Course_Name);
 \vspace{0.25cm}
 
 \noindent\textbf{Result / Observation:}\quad Relational table operations, conditional filtering, grouping aggregations, scalar subqueries, correlated subqueries, set membership evaluations (\texttt{IN}, \texttt{NOT EXISTS}), and foreign key constraints were implemented and executed successfully in MySQL.
-
-\noindent\textbf{Explanation for Exercise (x):}\quad Deleting a parent row fails because of \textbf{referential integrity} enforced by a \texttt{FOREIGN KEY} constraint. If a child table (such as \texttt{ExamMarks}) contains rows referencing a primary key in the parent table (\texttt{Students.Roll\_No}), MySQL's default rule (\texttt{ON DELETE RESTRICT} / \texttt{NO ACTION}) blocks the deletion to prevent \textbf{orphan records}---child rows pointing to a parent that no longer exists. To delete the parent row, one must either delete the dependent child rows first (e.g., inside a transaction) or define the foreign key with \texttt{ON DELETE CASCADE} or \texttt{ON DELETE SET NULL}.

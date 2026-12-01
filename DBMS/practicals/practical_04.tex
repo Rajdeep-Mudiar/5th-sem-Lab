@@ -14,95 +14,132 @@
 \vspace{0.35cm}
 
 \subsection*{Question / Problem Statement}
-Consider the database for a banking enterprise. Design, implement, and execute nested subqueries and relational table joins using MySQL:
+Consider the database for a banking enterprise. Write the SQL queries for the following:
 \begin{enumerate}[noitemsep,topsep=2pt]
-    \item[(i)] List the deposit account number and amount in which the deposit scheme having maximum deposit is opened.
-    \item[(ii)] List the account number and amount of that savings bank deposit scheme in which minimum amount is deposited.
-    \item[(iii)] List the customers having accounts in `Chennai' branch.
+    \item[(i)] List the deposit account number and amount of the deposit account having the maximum deposit amount.
+    \item[(ii)] List the account number and amount of the Savings Bank deposit scheme having the minimum deposited amount.
+    \item[(iii)] List the customers having accounts in the Chennai branch.
     \item[(iv)] List the customers having more than one account.
-    \item[(v)] List the customers having same name but different account numbers.
-    \item[(vi)] List the customer name that is having maximum deposit account in bank.
-    \item[(vii)] List the customer who has borrowed highest amount of home loan.
-    \item[(viii)] Display the customer details by implementing left inner / outer join.
-    \item[(ix)] Display the customer details by implementing a right outer join.
+    \item[(v)] List the customers having the same name but different account numbers.
+    \item[(vi)] List the name of the customer having the maximum number of deposit accounts in the bank.
+    \item[(vii)] List the customer who has borrowed the highest amount of home loan.
+    \item[(viii)] Display the customer details by implementing a LEFT OUTER JOIN.
+    \item[(ix)] Display the customer details by implementing a RIGHT OUTER JOIN.
 \end{enumerate}
 
-\subsection*{1. Auxiliary Setup \& Nested Aggregate Subqueries}
+\subsection*{Answers}
 
-\subsubsection*{SQL Query}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Auxiliary records setup and single-row aggregate subqueries (Queries i, ii)}]
+\subsubsection*{(i) List the deposit account number and amount of the deposit account having the maximum deposit amount}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 USE bank;
 
--- Auxiliary record setup to facilitate complex subqueries and joins
 INSERT INTO Bank_brn VALUES (60, 'Chennai', 'Tamil Nadu');
-INSERT INTO customer VALUES (6, 'Rahul', 'Chennai', 'M', '1994-03-11');
+INSERT INTO Customer VALUES (6, 'Rahul', 'Chennai', 'M', '1994-03-11');
 INSERT INTO Deposit VALUES
-(1006, 'Savings', '2023-09-01', 10000.00), (1007, 'Savings', '2023-09-05', 30000.00);
+(1006, 'Savings', '2023-09-01', 10000.00),
+(1007, 'Savings', '2023-09-05', 30000.00);
 INSERT INTO Accounts_in VALUES (60, 6);
-INSERT INTO depositor VALUES (1, 1006), (6, 1007);
-INSERT INTO borrower VALUES (1, 2001), (2, 2002), (3, 2003), (4, 2004), (5, 2005);
+INSERT INTO Depositor VALUES (1, 1006), (6, 1007);
+INSERT INTO Borrower VALUES
+(1, 2001), (2, 2002), (3, 2003), (4, 2004), (5, 2005);
 
--- (i) Deposit account number and amount with maximum deposit
-SELECT Dacno, damt FROM Deposit
+SELECT Dacno, damt
+FROM Deposit
 WHERE damt = (SELECT MAX(damt) FROM Deposit);
-
--- (ii) Savings account number and amount with minimum deposit
-SELECT Dacno, damt FROM Deposit
-WHERE dtype = 'Savings'
-AND damt = (SELECT MIN(damt) FROM Deposit WHERE dtype = 'Savings');
 \end{lstlisting}
 
-\newpage
+\subsubsection*{(ii) List the account number and amount of the Savings Bank deposit scheme having the minimum deposited amount}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT Dacno, damt
+FROM Deposit
+WHERE dtype = 'Savings'
+AND damt = (
+    SELECT MIN(damt)
+    FROM Deposit
+    WHERE dtype = 'Savings'
+);
+\end{lstlisting}
 
-\subsection*{2. Multi-Table Relational Joins and Complex Subqueries}
-
-\subsubsection*{SQL Query}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Multi-table joins, self-joins, nested subqueries, and outer joins (Queries iii--ix)}]
--- (iii) List customers having accounts in 'Chennai' branch
-SELECT c.* FROM customer c
+\subsubsection*{(iii) List the customers having accounts in the Chennai branch}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT DISTINCT c.*
+FROM Customer c
 INNER JOIN Accounts_in a ON c.cid = a.cid
 INNER JOIN Bank_brn b ON a.Bcode = b.bcode
 WHERE b.bloc = 'Chennai';
+\end{lstlisting}
 
--- (iv) List customers having more than one account
-SELECT c.cid, c.cname, COUNT(d.dacno) AS account_count
-FROM customer c
-INNER JOIN depositor d ON c.cid = d.cid
+\subsubsection*{(iv) List the customers having more than one account}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT c.cid, c.cname,
+       COUNT(d.dacno) AS total_accounts
+FROM Customer c
+INNER JOIN Depositor d ON c.cid = d.cid
 GROUP BY c.cid, c.cname
 HAVING COUNT(d.dacno) > 1;
+\end{lstlisting}
 
--- (v) List customers having same name but different account numbers
-SELECT DISTINCT c1.cid, c1.cname, d1.dacno
-FROM customer c1
-INNER JOIN depositor d1 ON c1.cid = d1.cid
-INNER JOIN customer c2 ON c1.cname = c2.cname
-INNER JOIN depositor d2 ON c2.cid = d2.cid
-WHERE d1.dacno <> d2.dacno;
+\subsubsection*{(v) List the customers having the same name but different account numbers}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT c.cname,
+       GROUP_CONCAT(DISTINCT d.dacno ORDER BY d.dacno) AS account_numbers
+FROM Customer c
+INNER JOIN Depositor d ON c.cid = d.cid
+GROUP BY c.cname
+HAVING COUNT(DISTINCT d.dacno) > 1;
+\end{lstlisting}
 
--- (vi) List customer name having maximum deposit account in bank
-SELECT c.cname, dep.damt
-FROM customer c
-INNER JOIN depositor d ON c.cid = d.cid
-INNER JOIN Deposit dep ON d.dacno = dep.Dacno
-WHERE dep.damt = (SELECT MAX(damt) FROM Deposit);
+\subsubsection*{(vi) List the name of the customer having the maximum number of deposit accounts in the bank}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT c.cname
+FROM Customer c
+INNER JOIN Depositor d ON c.cid = d.cid
+GROUP BY c.cid, c.cname
+HAVING COUNT(d.dacno) = (
+    SELECT MAX(acc_count)
+    FROM (
+        SELECT COUNT(dacno) AS acc_count
+        FROM Depositor
+        GROUP BY cid
+    ) AS account_counts
+);
+\end{lstlisting}
 
--- (vii) List customer who has borrowed highest amount of home loan
-SELECT c.cid, c.cname, l.lamt
-FROM customer c
-INNER JOIN borrower b ON c.cid = b.cid
+\subsubsection*{(vii) List the customer who has borrowed the highest amount of home loan}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT c.cid, c.cname, l.Lacno, l.lamt
+FROM Customer c
+INNER JOIN Borrower b ON c.cid = b.cid
 INNER JOIN Loan l ON b.lacno = l.Lacno
 WHERE l.ltype = 'Home Loan'
-AND l.lamt = (SELECT MAX(lamt) FROM Loan WHERE ltype = 'Home Loan');
+AND l.lamt = (
+    SELECT MAX(lamt)
+    FROM Loan
+    WHERE ltype = 'Home Loan'
+);
+\end{lstlisting}
 
--- (viii) Display customer details by implementing left outer join
-SELECT c.cid, c.cname, d.dacno
-FROM customer c
-LEFT OUTER JOIN depositor d ON c.cid = d.cid;
+\subsubsection*{(viii) Display the customer details by implementing a LEFT OUTER JOIN}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT c.cid, c.cname, c.loc, c.sex, c.dob, a.Bcode
+FROM Customer c
+LEFT JOIN Accounts_in a ON c.cid = a.cid;
+\end{lstlisting}
 
--- (ix) Display customer details by implementing right outer join
-SELECT c.cid, c.cname, d.dacno
-FROM customer c
-RIGHT OUTER JOIN depositor d ON c.cid = d.cid;
+\subsubsection*{(ix) Display the customer details by implementing a RIGHT OUTER JOIN}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT c.cid, c.cname, c.loc, a.Bcode
+FROM Customer c
+RIGHT JOIN Accounts_in a ON c.cid = a.cid;
 \end{lstlisting}
 
 \newpage
@@ -164,53 +201,76 @@ RIGHT OUTER JOIN depositor d ON c.cid = d.cid;
 \vspace{0.35cm}
 
 \subsection*{Question / Problem Statement}
-Consider the database for a college. Design, implement, and execute relational table joins and nested queries using MySQL:
+Consider the database for a college. Write the SQL queries for the following:
 \begin{enumerate}[noitemsep,topsep=2pt]
-    \item[(i)] List out the ID, Name, and Date of Birth of students registered for a specific course.
-    \item[(ii)] List out the ID, Name, and Date of Birth of students registered for a specific course, staying in a specific Hostel.
-    \item[(iii)] List the names of faculties who teach for a specific course.
-    \item[(iv)] Display the student details by implementing a left outer join.
-    \item[(v)] Display the student details by implementing a right outer join.
+    \item[(i)] List the ID, name and date of birth of students registered for a specific course.
+    \item[(ii)] List the ID, name and date of birth of students registered for a specific course and staying in a specific hostel.
+    \item[(iii)] List the names of faculty members who teach a specific course.
+    \item[(iv)] Display the student details by implementing a LEFT OUTER JOIN.
+    \item[(v)] Display the student details by implementing a RIGHT OUTER JOIN.
 \end{enumerate}
 
-\subsection*{1. Schema Extension and Relational Join Queries}
+\subsection*{Answers}
 
-\subsubsection*{SQL Query}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Schema alteration, multi-table inner joins, and outer joins (Queries i--v)}]
+\subsubsection*{(i) List the ID, name and date of birth of students registered for a specific course}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 USE college;
 
--- Schema update: Add hostel reference to Student
-ALTER TABLE Student ADD COLUMN hid INT;
-ALTER TABLE Student ADD FOREIGN KEY (hid) REFERENCES Hostel(hid);
-UPDATE Student SET hid = 1 WHERE sid IN (101, 102);
-UPDATE Student SET hid = 2 WHERE sid IN (103, 104, 105);
-
--- (i) Students registered for a specific course ('DBMS')
-SELECT s.sid, s.sname, s.dob FROM Student s
+SELECT DISTINCT s.sid, s.sname, s.dob
+FROM Student s
 INNER JOIN Register r ON s.sid = r.sid
 INNER JOIN Course c ON r.cid = c.cid
 WHERE c.cname = 'DBMS';
+\end{lstlisting}
 
--- (ii) Students registered for 'DBMS' staying in 'Brahmaputra Hostel'
-SELECT s.sid, s.sname, s.dob FROM Student s
+\subsubsection*{(ii) List the ID, name and date of birth of students registered for a specific course and staying in a specific hostel}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+CREATE TABLE Hostel_Allocation (
+    sid INT PRIMARY KEY,
+    hid INT NOT NULL,
+    FOREIGN KEY (sid) REFERENCES Student(sid),
+    FOREIGN KEY (hid) REFERENCES Hostel(hid)
+);
+
+INSERT INTO Hostel_Allocation VALUES
+(101, 1), (102, 1), (103, 2), (104, 2), (105, 3);
+
+SELECT DISTINCT s.sid, s.sname, s.dob
+FROM Student s
 INNER JOIN Register r ON s.sid = r.sid
 INNER JOIN Course c ON r.cid = c.cid
-INNER JOIN Hostel h ON s.hid = h.hid
-WHERE c.cname = 'DBMS' AND h.hname = 'Brahmaputra Hostel';
+INNER JOIN Hostel_Allocation ha ON s.sid = ha.sid
+INNER JOIN Hostel h ON ha.hid = h.hid
+WHERE c.cname = 'DBMS'
+  AND h.hname = 'Brahmaputra Hostel';
+\end{lstlisting}
 
--- (iii) Faculties teaching for 'DBMS'
-SELECT f.fname FROM Faculty f
+\subsubsection*{(iii) List the names of faculty members who teach a specific course}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT DISTINCT f.fname
+FROM Faculty f
 INNER JOIN Teaching t ON f.f_id = t.f_id
 INNER JOIN Course c ON t.cid = c.cid
 WHERE c.cname = 'DBMS';
+\end{lstlisting}
 
--- (iv) Student details implementing Left Outer Join
-SELECT s.sid, s.sname, r.cid, r.sem FROM Student s
-LEFT OUTER JOIN Register r ON s.sid = r.sid;
+\subsubsection*{(iv) Display the student details by implementing a LEFT OUTER JOIN}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT s.sid, s.sname, s.sex, s.dob, s.dno, r.cid, r.sem
+FROM Student s
+LEFT JOIN Register r ON s.sid = r.sid;
+\end{lstlisting}
 
--- (v) Student details implementing Right Outer Join
-SELECT s.sid, s.sname, r.cid, r.sem FROM Student s
-RIGHT OUTER JOIN Register r ON s.sid = r.sid;
+\subsubsection*{(v) Display the student details by implementing a RIGHT OUTER JOIN}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SELECT s.sid, s.sname, s.sex, s.dob, s.dno, r.cid, r.sem
+FROM Register r
+RIGHT JOIN Student s ON s.sid = r.sid;
 \end{lstlisting}
 
 \newpage

@@ -15,13 +15,13 @@ int main()
     int i, j, n, tbm = 0, totwtime = 0, totttime = 0;
     sp *p, t;
     
-    printf("\n sjf scheduling ..\n");
+    printf("SJF SCHEDULING\n");
     printf("enter the no of processes: ");
     scanf("%d", &n);
     
     p = (sp *)malloc(n * sizeof(sp));
     
-    printf("\n enter the burst time:\n");
+    printf("enter the burst time\n");
     for(i = 0; i < n; i++)
     {
         printf("process %d: ", i + 1);

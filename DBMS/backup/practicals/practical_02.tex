@@ -1,0 +1,457 @@
+% =========================================================================
+% EXPERIMENT 2 - PROBLEM 1: COLLEGE DATABASE DDL
+% =========================================================================
+\label{exp:ddl}
+\label{exp:ddl_prob1}
+\noindent
+\begin{center}
+    {\LARGE \textbf{DBMS LABORATORY PRACTICAL}}\\[0.25cm]
+    \textbf{Practical No.:} 2 (Problem 1) \hfill \textbf{Date:} 06/10/2026 \hfill \textbf{Page No.:} \thepage
+\end{center}
+\vspace{-0.2cm}
+\hrule
+\vspace{0.35cm}
+
+\subsection*{Question / Problem Statement}
+Consider the database for a college and design an ER diagram. Write the queries for the following:
+\begin{enumerate}[noitemsep,topsep=2pt]
+    \item[(i)] Create the tables:
+    \begin{itemize}[noitemsep,topsep=2pt]
+        \item \texttt{Student (sid, sname, sex, dob, dno)}
+        \item \texttt{Department (dno, dname)}
+        \item \texttt{Faculty (f\_id, fname, designation, salary, dno)}
+        \item \texttt{Course (cid, cname, credits, dno)}
+        \item \texttt{Register (sid, cid, sem)}
+        \item \texttt{Teaching (f\_id, cid, sem)}
+        \item \texttt{Hostel (hid, hname, seats)}
+    \end{itemize}
+    \item[(ii)] Include the necessary constraints: \texttt{NOT NULL}, \texttt{DEFAULT}, \texttt{CHECK}, \texttt{PRIMARY KEY}, and \texttt{UNIQUE}.
+    \item[(iii)] Create a database \texttt{college}.
+    \item[(iv)] Use \texttt{college} as the current database.
+    \item[(v)] Display all the tables in the \texttt{college} database.
+    \item[(vi)] Describe the structure of all tables.
+    \item[(vii)] Modify the \texttt{Student} table to add a new field \texttt{grade}.
+\end{enumerate}
+
+\subsection*{1. Entity-Relationship Diagram}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    entity/.style={rectangle, draw=black!85, fill=accentblue!5, thick, minimum width=2.2cm, minimum height=0.75cm, align=center, font=\footnotesize\bfseries},
+    rel/.style={diamond, aspect=1.75, draw=black!85, fill=black!3, thick, minimum width=1.55cm, minimum height=0.82cm, inner sep=1pt, align=center, font=\scriptsize\bfseries},
+    attr/.style={ellipse, draw=black!75, fill=white, minimum width=1.15cm, minimum height=0.48cm, inner sep=1.5pt, align=center, font=\scriptsize},
+    link/.style={draw=black!80, semithick},
+    card/.style={font=\scriptsize\bfseries, text=accentblue}
+]
+    % --- Top Entity: Department & Attributes ---
+    \node[entity] (department) at (0, 3.8) {Department};
+    \node[attr] (dno)   at (-2.1, 4.9) {\underline{dno}};
+    \node[attr] (dname) at ( 2.1, 4.9) {dname};
+    \draw[link] (department) -- (dno);
+    \draw[link] (department) -- (dname);
+
+    % --- Relationships from Department ---
+    \node[rel] (belongs) at (-3.2, 2.2) {Belongs\_to};
+    \node[rel] (offers)  at ( 0.0, 2.0) {Offers};
+    \node[rel] (works)   at ( 3.2, 2.2) {Works\_in};
+
+    % --- Middle Row Entities: Student, Course, Faculty ---
+    \node[entity] (student) at (-5.2, 0.0) {Student};
+    \node[entity] (course)  at ( 0.0, 0.0) {Course};
+    \node[entity] (faculty) at ( 5.2, 0.0) {Faculty};
+
+    % --- M:N Relationships on Middle Row ---
+    \node[rel] (register) at (-2.6, 0.0) {Register};
+    \node[rel] (teaching) at ( 2.6, 0.0) {Teaching};
+
+    % --- Relationship Attributes ---
+    \node[attr] (reg_sem)   at (-2.6, 1.15) {sem};
+    \node[attr] (teach_sem) at ( 2.6, 1.15) {sem};
+    \draw[link] (register) -- (reg_sem);
+    \draw[link] (teaching) -- (teach_sem);
+
+    % --- Student Attributes ---
+    \node[attr] (sid)   at (-6.9,  1.25) {\underline{sid}};
+    \node[attr] (sname) at (-7.2,  0.00) {sname};
+    \node[attr] (sex)   at (-6.8, -1.25) {sex};
+    \node[attr] (dob)   at (-4.9, -1.35) {dob};
+    \draw[link] (student) -- (sid);
+    \draw[link] (student) -- (sname);
+    \draw[link] (student) -- (sex);
+    \draw[link] (student) -- (dob);
+
+    % --- Course Attributes ---
+    \node[attr] (cid)     at (-1.65, -1.35) {\underline{cid}};
+    \node[attr] (cname)   at ( 0.00, -1.65) {cname};
+    \node[attr] (credits) at ( 1.65, -1.35) {credits};
+    \draw[link] (course) -- (cid);
+    \draw[link] (course) -- (cname);
+    \draw[link] (course) -- (credits);
+
+    % --- Faculty Attributes ---
+    \node[attr] (fid)    at (6.9,  1.25) {\underline{f\_id}};
+    \node[attr] (fname)  at (7.2,  0.00) {fname};
+    \node[attr] (desig)  at (6.9, -1.25) {designation};
+    \node[attr] (salary) at (4.9, -1.35) {salary};
+    \draw[link] (faculty) -- (fid);
+    \draw[link] (faculty) -- (fname);
+    \draw[link] (faculty) -- (desig);
+    \draw[link] (faculty) -- (salary);
+
+    % --- Standalone Entity: Hostel & Attributes ---
+    \node[entity] (hostel) at (0.0, -3.2) {Hostel};
+    \node[attr] (hid)   at (-2.3, -3.2) {\underline{hid}};
+    \node[attr] (hname) at ( 2.3, -3.2) {hname};
+    \node[attr] (seats) at ( 0.0, -4.3) {seats};
+    \draw[link] (hostel) -- (hid);
+    \draw[link] (hostel) -- (hname);
+    \draw[link] (hostel) -- (seats);
+
+    % --- Relationship Edges & Cardinalities ---
+    \draw[link] (department) -- node[card, above left=-1pt, pos=0.35] {1} (belongs);
+    \draw[link] (belongs)    -- node[card, above left=-1pt, pos=0.65] {N} (student);
+
+    \draw[link] (department) -- node[card, right=1pt, pos=0.35] {1} (offers);
+    \draw[link] (offers)     -- node[card, right=1pt, pos=0.65] {N} (course);
+
+    \draw[link] (department) -- node[card, above right=-1pt, pos=0.35] {1} (works);
+    \draw[link] (works)      -- node[card, above right=-1pt, pos=0.65] {N} (faculty);
+
+    \draw[link] (student)  -- node[card, below=2pt, pos=0.45] {M} (register);
+    \draw[link] (register) -- node[card, below=2pt, pos=0.55] {N} (course);
+
+    \draw[link] (course)   -- node[card, below=2pt, pos=0.45] {N} (teaching);
+    \draw[link] (teaching) -- node[card, below=2pt, pos=0.55] {M} (faculty);
+\end{tikzpicture}%
+}
+\end{center}
+\noindent\textit{Note: Underlined attributes are primary keys. Foreign keys (\texttt{dno} in \texttt{Student}, \texttt{Faculty}, \texttt{Course}; and \texttt{sid}, \texttt{cid}, \texttt{f\_id} in \texttt{Register}, \texttt{Teaching}) are represented via the relationships above and realized in the relational tables below. \texttt{Hostel} is standalone as no relationship is specified.}
+
+\subsection*{2. Database \& Table Creation with Integrity Constraints}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Creating college database and relational tables with integrity constraints}]
+-- Create and select college database
+CREATE DATABASE college;
+USE college;
+
+-- 1. Department table
+CREATE TABLE Department (
+    dno INT PRIMARY KEY,
+    dname VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- 2. Student table (referencing Department)
+CREATE TABLE Student (
+    sid INT PRIMARY KEY,
+    sname VARCHAR(50) NOT NULL,
+    sex CHAR(1) NOT NULL CHECK (sex IN ('M', 'F', 'O')),
+    dob DATE NOT NULL,
+    dno INT NOT NULL,
+    FOREIGN KEY (dno) REFERENCES Department(dno)
+);
+
+-- 3. Faculty table (referencing Department)
+CREATE TABLE Faculty (
+    f_id INT PRIMARY KEY,
+    fname VARCHAR(50) NOT NULL,
+    designation VARCHAR(50) NOT NULL DEFAULT 'Assistant Professor',
+    salary DECIMAL(10,2) NOT NULL CHECK (salary > 0),
+    dno INT NOT NULL,
+    FOREIGN KEY (dno) REFERENCES Department(dno)
+);
+
+-- 4. Course table (referencing Department)
+CREATE TABLE Course (
+    cid INT PRIMARY KEY,
+    cname VARCHAR(50) NOT NULL UNIQUE,
+    credits INT NOT NULL CHECK (credits BETWEEN 1 AND 6),
+    dno INT NOT NULL,
+    FOREIGN KEY (dno) REFERENCES Department(dno)
+);
+
+-- 5. Register table (composite primary key and foreign keys)
+CREATE TABLE Register (
+    sid INT NOT NULL,
+    cid INT NOT NULL,
+    sem INT NOT NULL DEFAULT 1 CHECK (sem > 0),
+    PRIMARY KEY (sid, cid, sem),
+    FOREIGN KEY (sid) REFERENCES Student(sid),
+    FOREIGN KEY (cid) REFERENCES Course(cid)
+);
+
+-- 6. Teaching table (composite primary key and foreign keys)
+CREATE TABLE Teaching (
+    f_id INT NOT NULL,
+    cid INT NOT NULL,
+    sem INT NOT NULL DEFAULT 1 CHECK (sem > 0),
+    PRIMARY KEY (f_id, cid, sem),
+    FOREIGN KEY (f_id) REFERENCES Faculty(f_id),
+    FOREIGN KEY (cid) REFERENCES Course(cid)
+);
+
+-- 7. Hostel table
+CREATE TABLE Hostel (
+    hid INT PRIMARY KEY,
+    hname VARCHAR(50) NOT NULL UNIQUE,
+    seats INT NOT NULL DEFAULT 100 CHECK (seats > 0)
+);
+\end{lstlisting}
+
+\vspace{0.2cm}
+
+\subsection*{3. Schema Inspection \& Dynamic Alteration}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Displaying tables, inspecting schemas, and altering table structure}]
+-- Display all created tables in college database
+SHOW TABLES;
+
+-- Inspect schema definitions and constraints
+DESCRIBE Department;
+DESCRIBE Student;
+DESCRIBE Faculty;
+DESCRIBE Course;
+DESCRIBE Register;
+DESCRIBE Teaching;
+DESCRIBE Hostel;
+
+-- Dynamically alter Student table to add grade column and verify updated schema
+ALTER TABLE Student ADD COLUMN grade CHAR(2);
+DESCRIBE Student;
+\end{lstlisting}
+
+\newpage
+
+\subsection*{Output Screenshots}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=7.8cm,keepaspectratio]{Exp2-prob1-1.png}
+    \caption{Database creation, active context selection, and Department/Student table creation.}
+    \label{fig:exp2_create1}
+\end{figure}
+
+\vspace{0.2cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=8.0cm,keepaspectratio]{Exp2-prob1-2.png}
+    \caption{Creation of Student, Faculty, Course, Register, and Teaching tables with constraints.}
+    \label{fig:exp2_create2}
+\end{figure}
+
+\newpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=7.8cm,keepaspectratio]{Exp2-prob1-3.png}
+    \caption{Hostel table creation, table catalog verification, and schema inspection of Department and Student.}
+    \label{fig:exp2_inspect1}
+\end{figure}
+
+\vspace{0.2cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=8.0cm,keepaspectratio]{Exp2-prob1-4.png}
+    \caption{Schema inspection of Faculty, Course, Register, and Teaching tables.}
+    \label{fig:exp2_inspect2}
+\end{figure}
+
+\newpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=9.5cm,keepaspectratio]{Exp2-prob1-5.png}
+    \caption{Hostel table schema inspection and dynamic addition of \texttt{grade} column via \texttt{ALTER TABLE}.}
+    \label{fig:exp2_alter}
+\end{figure}
+
+\vspace{0.4cm}
+\noindent\textbf{Result / Observation:}\quad The Data Definition Language (DDL) commands for the College database were executed successfully in MySQL. All relational tables were created with appropriate entity and referential integrity constraints, table schemas were verified via \texttt{DESCRIBE}, and structural modification using \texttt{ALTER TABLE} was confirmed.
+
+\newpage
+
+% =========================================================================
+% EXPERIMENT 2 - PROBLEM 2: BANKING ENTERPRISE DATABASE DDL
+% =========================================================================
+\label{exp:ddl_prob2}
+\noindent
+\begin{center}
+    {\LARGE \textbf{DBMS LABORATORY PRACTICAL}}\\[0.25cm]
+    \textbf{Practical No.:} 2 (Problem 2) \hfill \textbf{Date:} 06/10/2026 \hfill \textbf{Page No.:} \thepage
+\end{center}
+\vspace{-0.2cm}
+\hrule
+\vspace{0.35cm}
+
+\subsection*{Question / Problem Statement}
+Consider the database for a banking enterprise. Write the queries for the following questions:
+\begin{enumerate}[noitemsep,topsep=2pt]
+    \item[(i)] Create the following tables:
+    \begin{center}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Table} & \textbf{Attributes} \\ \hline
+        \texttt{customer} & \texttt{cid, cname, loc, sex, dob} \\ \hline
+        \texttt{Bank\_brn} & \texttt{bcode, bloc, bsate} \\ \hline
+        \texttt{Deposit} & \texttt{Dacno, dtype, ddate, damt} \\ \hline
+        \texttt{Loan} & \texttt{Lacno, ltype, ldate, lamt} \\ \hline
+        \texttt{Accounts\_in} & \texttt{Bcode, cid} \\ \hline
+        \texttt{depositor} & \texttt{cid, dacno} \\ \hline
+        \texttt{borrower} & \texttt{cid, lacno} \\ \hline
+    \end{tabular}
+    \end{center}
+    \item[(ii)] Include the necessary constraints.
+    \item[(iii)] Create the tables under the database \texttt{bank}.
+    \item[(iv)] Display all the tables in the \texttt{bank} database.
+    \item[(v)] Describe the structure of all tables.
+    \item[(vi)] Delete the tables.
+\end{enumerate}
+
+\subsection*{1. Database \& Table Creation with Integrity Constraints}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Creating bank database and relational tables with integrity constraints}]
+-- Create and select bank database
+CREATE DATABASE bank;
+USE bank;
+
+-- 1. customer table
+CREATE TABLE customer (
+    cid INT PRIMARY KEY,
+    cname VARCHAR(50) NOT NULL,
+    loc VARCHAR(50) NOT NULL,
+    sex CHAR(1) NOT NULL CHECK (sex IN ('M', 'F', 'O')),
+    dob DATE NOT NULL
+);
+
+-- 2. Bank_brn table
+CREATE TABLE Bank_brn (
+    bcode INT PRIMARY KEY,
+    bloc VARCHAR(50) NOT NULL,
+    bsate VARCHAR(50) NOT NULL
+);
+
+-- 3. Deposit table
+CREATE TABLE Deposit (
+    Dacno INT PRIMARY KEY,
+    dtype VARCHAR(50) NOT NULL DEFAULT 'Savings',
+    ddate DATE NOT NULL,
+    damt DECIMAL(10,2) NOT NULL CHECK (damt >= 0)
+);
+
+-- 4. Loan table
+CREATE TABLE Loan (
+    Lacno INT PRIMARY KEY,
+    ltype VARCHAR(30) NOT NULL,
+    ldate DATE NOT NULL,
+    lamt DECIMAL(12,2) NOT NULL CHECK (lamt > 0)
+);
+
+-- 5. Accounts_in table (composite PK, FK referencing Bank_brn and customer)
+CREATE TABLE Accounts_in (
+    Bcode INT NOT NULL,
+    cid INT NOT NULL,
+    PRIMARY KEY (Bcode, cid),
+    FOREIGN KEY (Bcode) REFERENCES Bank_brn(bcode),
+    FOREIGN KEY (cid) REFERENCES customer(cid)
+);
+
+-- 6. depositor table (composite PK, FK referencing customer and Deposit)
+CREATE TABLE depositor (
+    cid INT NOT NULL,
+    dacno INT NOT NULL,
+    PRIMARY KEY (cid, dacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (dacno) REFERENCES Deposit(Dacno)
+);
+
+-- 7. borrower table (composite PK, FK referencing customer and Loan)
+CREATE TABLE borrower (
+    cid INT NOT NULL,
+    lacno INT NOT NULL,
+    PRIMARY KEY (cid, lacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (lacno) REFERENCES Loan(Lacno)
+);
+\end{lstlisting}
+
+\vspace{0.2cm}
+
+\subsection*{2. Schema Inspection \& Table Destruction Commands}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Inspecting schema definitions and dropping tables}]
+-- Display all created tables in bank database
+SHOW TABLES;
+
+-- Inspect schema definitions and constraints
+DESCRIBE customer;
+DESCRIBE Bank_brn;
+DESCRIBE Deposit;
+DESCRIBE Loan;
+DESCRIBE Accounts_in;
+DESCRIBE depositor;
+DESCRIBE borrower;
+
+-- Drop relational tables in referential integrity order
+DROP TABLE borrower;
+DROP TABLE depositor;
+DROP TABLE Accounts_in;
+DROP TABLE Loan;
+DROP TABLE Deposit;
+DROP TABLE Bank_brn;
+DROP TABLE customer;
+\end{lstlisting}
+
+\newpage
+
+\subsection*{Output Screenshots}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=7.8cm,keepaspectratio]{Exp2-prob2-01.png}
+    \caption{Database creation, active context selection, and creation of customer, Bank\_brn, Deposit, Loan, Accounts\_in.}
+    \label{fig:exp2_bank_create1}
+\end{figure}
+
+\vspace{0.2cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=8.0cm,keepaspectratio]{Exp2-prob2-02.png}
+    \caption{Creation of depositor and borrower tables with referential integrity constraints.}
+    \label{fig:exp2_bank_create2}
+\end{figure}
+
+\newpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=7.8cm,keepaspectratio]{Exp2-prob2-03.png}
+    \caption{Verification of all seven tables via \texttt{SHOW TABLES;} and schema inspection of customer, Bank\_brn, Deposit.}
+    \label{fig:exp2_bank_inspect1}
+\end{figure}
+
+\vspace{0.2cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=8.0cm,keepaspectratio]{Exp2-prob2-04.png}
+    \caption{Schema inspection of Accounts\_in, Loan, depositor, and borrower tables.}
+    \label{fig:exp2_bank_inspect2}
+\end{figure}
+
+\newpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=9.5cm,keepaspectratio]{Exp2-prob2-05.png}
+    \caption{Final schema inspection and deletion of tables using \texttt{DROP TABLE} adhering to referential constraints.}
+    \label{fig:exp2_bank_drop}
+\end{figure}
+
+\vspace{0.4cm}
+\noindent\textbf{Result / Observation:}\quad The Data Definition Language (DDL) commands for the Banking Enterprise database were executed successfully in MySQL. All tables were created with proper primary key, foreign key, check, and default constraints. Schema structures were inspected via \texttt{DESCRIBE}, and tables were successfully dropped maintaining referential integrity.

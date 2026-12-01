@@ -16,14 +16,13 @@ int main()
     int i, n;
     int totwtime = 0, totttime = 0;
     
-    printf("\nfcfs scheduling...\n");
+    printf("FCFS SCHEDULING\n");
     printf("enter the no of process: ");
     scanf("%d", &n);
-    
     for(i = 0; i < n; i++)
     {
         p[i].pid = i + 1;
-        printf("\nburst time of the process %d: ", i + 1);
+        printf("burst time of the process %d: ", i + 1);
         scanf("%d", &p[i].btime);
     }
 

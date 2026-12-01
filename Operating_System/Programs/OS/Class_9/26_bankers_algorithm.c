@@ -1,7 +1,4 @@
-// 26)Write a C program to implement banker's algorithm for deadlock avoidance. 
-
 #include <stdio.h>
-//#include <conio.h> Conio.h is the header file for the old compilers like the TURBO C so use only the stdio.h
 
 int max[100][100];
 int alloc[100][100];
@@ -14,37 +11,39 @@ void show();
 void cal();
 
 int main() {
-    int i, j;
-    printf("********** Banker's Algo ************\n");
+    printf("\n********** Banker's Algorithm ************\n");
+
     input();
     show();
     cal();
-    //getch();
+
     return 0;
 }
 
 void input() {
     int i, j;
-    printf("Enter the no of Processes\t");
+
+    printf("Enter the no of Processes: ");
     scanf("%d", &n);
-    printf("Enter the no of resources instances\t");
+
+    printf("Enter the no of resource instances: ");
     scanf("%d", &r);
-    
-    printf("Enter the Max Matrix\n");
+
+    printf("Enter the Max Matrix:\n");
     for (i = 0; i < n; i++) {
         for (j = 0; j < r; j++) {
             scanf("%d", &max[i][j]);
         }
     }
-    
-    printf("Enter the Allocation Matrix\n");
+
+    printf("Enter the Allocation Matrix:\n");
     for (i = 0; i < n; i++) {
         for (j = 0; j < r; j++) {
             scanf("%d", &alloc[i][j]);
         }
     }
-    
-    printf("Enter the available Resources\n");
+
+    printf("Enter the Available Resources:\n");
     for (j = 0; j < r; j++) {
         scanf("%d", &avail[j]);
     }
@@ -52,110 +51,113 @@ void input() {
 
 void show() {
     int i, j;
-    printf("Process\t Allocation\t Max\t Available\t");
-    for (i = 0; i < n; i++) {
-        printf("\nP%d\t ", i + 1);
-        for (j = 0; j < r; j++) {
-            printf("%d ", alloc[i][j]);
-        }
-        printf("\t");
-        for (j = 0; j < r; j++) {
-            printf("%d ", max[i][j]);
-        }
-        printf("\t");
-        if (i == 0) {
-            for (j = 0; j < r; j++)
-                printf("%d ", avail[j]);
-        }
-    }
-}
 
-void cal() {
-    int finish[100], temp, flag = 1, k, c1 = 0;
-    int safe[100];
-    int i, j;
-    
-    for (i = 0; i < n; i++) {
-        finish[i] = 0;
-    }
-    
-    // find need matrix
+    // Calculate Need Matrix
     for (i = 0; i < n; i++) {
         for (j = 0; j < r; j++) {
             need[i][j] = max[i][j] - alloc[i][j];
         }
     }
-    
-    printf("\n");
-    while (flag) {
-        flag = 0;
-        for (i = 0; i < n; i++) {
-            int c = 0;
+
+    printf("\nProcess\tAllocation\tMax\t\tAvailable\n");
+
+    for (i = 0; i < n; i++) {
+        printf("P%d\t", i);
+
+        for (j = 0; j < r; j++) {
+            printf("%d ", alloc[i][j]);
+        }
+
+        printf("\t\t");
+
+        for (j = 0; j < r; j++) {
+            printf("%d ", max[i][j]);
+        }
+
+        printf("\t\t");
+
+        if (i == 0) {
             for (j = 0; j < r; j++) {
-                if ((finish[i] == 0) && (need[i][j] <= avail[j])) {
-                    c++;
-                    if (c == r) {
-                        for (k = 0; k < r; k++) {
-                            avail[k] += alloc[i][k]; 
-                            finish[i] = 1;
-                            flag = 1;
-                        }
-                        printf("P%d->", i);
-                        if (finish[i] == 1) {
-                            i = n;
-                        }
-                    }
-                }
+                printf("%d ", avail[j]);
             }
         }
+
+        printf("\n");
     }
-    
+
+    printf("\nNeed Matrix:\n");
+
     for (i = 0; i < n; i++) {
-        if (finish[i] == 1) {
-            c1++;
-        } else {
-            printf("P%d->", i);
+        printf("P%d\t", i);
+
+        for (j = 0; j < r; j++) {
+            printf("%d ", need[i][j]);
         }
-    }
-    
-    if (c1 == n) {
-        printf("\n The system is in safe state");
-    } else { 
-        printf("\n Process are in dead lock");
-        printf("\n System is in unsafe state");
+
+        printf("\n");
     }
 }
 
+void cal() {
+    int finish[100] = {0};
+    int safe[100];
+    int work[100];
+    int i, j, count = 0, flag;
 
+    // Copy available resources
+    for (j = 0; j < r; j++) {
+        work[j] = avail[j];
+    }
 
-//********** Banker's Algo ************
-//Enter the no of Processes	5
-//Enter the no of resources instances	3
-//Enter the Max Matrix
-//7 5 3
-//3 2 2
-//9 0 2
-//2 2 2 
-//4 3 3 
-//Enter the Allocation Matrix
-//0 1 0
-//2 0 0
-//3 0 2
-//2 1 1
-//0 0 2
-//Enter the available Resources
-//3 3 2
-//Process	 Allocation	 Max	 Available	
-//P1	 0 1 0 	7 5 3 	3 3 2 
-//P2	 2 0 0 	3 2 2 	
-//P3	 3 0 2 	9 0 2 	
-//P4	 2 1 1 	2 2 2 	
-//P5	 0 0 2 	4 3 3 	
-//P1->P3->P0->P2->P4->
-//The system is in safe state
+    // Find safe sequence
+    while (count < n) {
+        flag = 0;
 
+        for (i = 0; i < n; i++) {
+            if (finish[i] == 0) {
+                int c = 0;
 
+                for (j = 0; j < r; j++) {
+                    if (need[i][j] <= work[j]) {
+                        c++;
+                    }
+                }
 
+                if (c == r) {
+                    for (j = 0; j < r; j++) {
+                        work[j] += alloc[i][j];
+                    }
 
+                    safe[count] = i;
+                    count++;
 
+                    finish[i] = 1;
+                    flag = 1;
+                }
+            }
+        }
 
+        if (flag == 0) {
+            break;
+        }
+    }
+
+    if (count == n) {
+        printf("\nThe system is in a safe state.\n");
+
+        printf("Safe Sequence: ");
+
+        for (i = 0; i < n; i++) {
+            printf("P%d", safe[i]);
+
+            if (i != n - 1) {
+                printf(" -> ");
+            }
+        }
+
+        printf("\n");
+    }
+    else {
+        printf("\nThe system is in an unsafe state.\n");
+    }
+}

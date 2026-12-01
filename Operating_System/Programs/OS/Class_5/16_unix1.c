@@ -1,3 +1,5 @@
+// Write C Programs using the following system calls of UNIX operating system fork, exec, getpid, exit, wait, close, stat, opendir, readdir.
+
 // 16)PROGRAM FOR SYSTEM CALLS OF UNIX OPERATING SYSTEMS (OPENDIR,READDIR,CLOSEDIR) 
 
 #include <stdio.h>

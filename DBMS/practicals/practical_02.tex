@@ -13,107 +13,246 @@
 \vspace{0.35cm}
 
 \subsection*{Question / Problem Statement}
-Consider the database for a college. Design and implement the relational database schema using Data Definition Language (DDL) commands in MySQL:
+Consider the database for a college and design an ER diagram. Write the SQL queries for the following:
 \begin{enumerate}[noitemsep,topsep=2pt]
-    \item[(i)] Create the database \texttt{college} and select it as the active database context.
-    \item[(ii)] Create the following relational tables with their integrity constraints: \texttt{Department}, \texttt{Student}, \texttt{Faculty}, \texttt{Course}, \texttt{Register}, \texttt{Teaching}, and \texttt{Hostel}.
-    \item[(iii)] Enforce primary key, foreign key, not null, unique, check, and default constraints.
-    \item[(iv)] Display all tables in the database using \texttt{SHOW TABLES;}.
-    \item[(v)] Describe the schema structure of all tables using \texttt{DESCRIBE}.
-    \item[(vi)] Modify the \texttt{Student} table to add a new column \texttt{grade CHAR(2)} via \texttt{ALTER TABLE}.
+    \item[(i)] Create the following tables:
+    \begin{itemize}[noitemsep,topsep=2pt]
+        \item \texttt{Student (sid, sname, sex, dob, dno)}
+        \item \texttt{Department (dno, dname)}
+        \item \texttt{Faculty (F\_id, fname, designation, salary, dno)}
+        \item \texttt{Course (cid, cname, credits, dno)}
+        \item \texttt{Register (sid, cid, sem)}
+        \item \texttt{Teaching (f\_id, cid, sem)}
+        \item \texttt{Hostel (hid, hname, seats)}
+    \end{itemize}
+    \item[(ii)] Include the necessary constraints: \texttt{NOT NULL}, \texttt{DEFAULT}, \texttt{CHECK}, \texttt{PRIMARY KEY} and \texttt{UNIQUE}.
+    \item[(iii)] Create a database named \texttt{college}.
+    \item[(iv)] Use \texttt{college} as the current database.
+    \item[(v)] Display all the tables in the \texttt{college} database.
+    \item[(vi)] Describe the structure of all tables.
+    \item[(vii)] Modify the \texttt{Student} table to add a new field `grade'.
 \end{enumerate}
 
-\subsection*{1. Database \& Table Creation with Integrity Constraints}
+\subsection*{1. Entity-Relationship Diagram}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    entity/.style={rectangle, draw=black!85, fill=accentblue!5, thick, minimum width=2.2cm, minimum height=0.75cm, align=center, font=\footnotesize\bfseries},
+    rel/.style={diamond, aspect=1.75, draw=black!85, fill=black!3, thick, minimum width=1.55cm, minimum height=0.82cm, inner sep=1pt, align=center, font=\scriptsize\bfseries},
+    attr/.style={ellipse, draw=black!75, fill=white, minimum width=1.15cm, minimum height=0.48cm, inner sep=1.5pt, align=center, font=\scriptsize},
+    link/.style={draw=black!80, semithick},
+    card/.style={font=\scriptsize\bfseries, text=accentblue}
+]
+    % --- Top Entity: Department & Attributes ---
+    \node[entity] (department) at (0, 3.8) {Department};
+    \node[attr] (dno)   at (-2.1, 4.9) {\underline{dno}};
+    \node[attr] (dname) at ( 2.1, 4.9) {dname};
+    \draw[link] (department) -- (dno);
+    \draw[link] (department) -- (dname);
 
-\subsubsection*{SQL Query}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Creating college database and relational tables with integrity constraints}]
--- Create and select college database
-CREATE DATABASE college;
-USE college;
+    % --- Relationships from Department ---
+    \node[rel] (belongs) at (-3.2, 2.2) {Belongs\_to};
+    \node[rel] (offers)  at ( 0.0, 2.0) {Offers};
+    \node[rel] (works)   at ( 3.2, 2.2) {Works\_in};
 
--- 1. Department table
+    % --- Middle Row Entities: Student, Course, Faculty ---
+    \node[entity] (student) at (-5.2, 0.0) {Student};
+    \node[entity] (course)  at ( 0.0, 0.0) {Course};
+    \node[entity] (faculty) at ( 5.2, 0.0) {Faculty};
+
+    % --- M:N Relationships on Middle Row ---
+    \node[rel] (register) at (-2.6, 0.0) {Register};
+    \node[rel] (teaching) at ( 2.6, 0.0) {Teaching};
+
+    % --- Relationship Attributes ---
+    \node[attr] (reg_sem)   at (-2.6, 1.15) {sem};
+    \node[attr] (teach_sem) at ( 2.6, 1.15) {sem};
+    \draw[link] (register) -- (reg_sem);
+    \draw[link] (teaching) -- (teach_sem);
+
+    % --- Student Attributes ---
+    \node[attr] (sid)   at (-6.9,  1.25) {\underline{sid}};
+    \node[attr] (sname) at (-7.2,  0.00) {sname};
+    \node[attr] (sex)   at (-6.8, -1.25) {sex};
+    \node[attr] (dob)   at (-4.9, -1.35) {dob};
+    \draw[link] (student) -- (sid);
+    \draw[link] (student) -- (sname);
+    \draw[link] (student) -- (sex);
+    \draw[link] (student) -- (dob);
+
+    % --- Course Attributes ---
+    \node[attr] (cid)     at (-1.65, -1.35) {\underline{cid}};
+    \node[attr] (cname)   at ( 0.00, -1.65) {cname};
+    \node[attr] (credits) at ( 1.65, -1.35) {credits};
+    \draw[link] (course) -- (cid);
+    \draw[link] (course) -- (cname);
+    \draw[link] (course) -- (credits);
+
+    % --- Faculty Attributes ---
+    \node[attr] (fid)    at (6.9,  1.25) {\underline{f\_id}};
+    \node[attr] (fname)  at (7.2,  0.00) {fname};
+    \node[attr] (desig)  at (6.9, -1.25) {designation};
+    \node[attr] (salary) at (4.9, -1.35) {salary};
+    \draw[link] (faculty) -- (fid);
+    \draw[link] (faculty) -- (fname);
+    \draw[link] (faculty) -- (desig);
+    \draw[link] (faculty) -- (salary);
+
+    % --- Standalone Entity: Hostel & Attributes ---
+    \node[entity] (hostel) at (0.0, -3.2) {Hostel};
+    \node[attr] (hid)   at (-2.3, -3.2) {\underline{hid}};
+    \node[attr] (hname) at ( 2.3, -3.2) {hname};
+    \node[attr] (seats) at ( 0.0, -4.3) {seats};
+    \draw[link] (hostel) -- (hid);
+    \draw[link] (hostel) -- (hname);
+    \draw[link] (hostel) -- (seats);
+
+    % --- Relationship Edges & Cardinalities ---
+    \draw[link] (department) -- node[card, above left=-1pt, pos=0.35] {1} (belongs);
+    \draw[link] (belongs)    -- node[card, above left=-1pt, pos=0.65] {N} (student);
+
+    \draw[link] (department) -- node[card, right=1pt, pos=0.35] {1} (offers);
+    \draw[link] (offers)     -- node[card, right=1pt, pos=0.65] {N} (course);
+
+    \draw[link] (department) -- node[card, above right=-1pt, pos=0.35] {1} (works);
+    \draw[link] (works)      -- node[card, above right=-1pt, pos=0.65] {N} (faculty);
+
+    \draw[link] (student)  -- node[card, below=2pt, pos=0.45] {M} (register);
+    \draw[link] (register) -- node[card, below=2pt, pos=0.55] {N} (course);
+
+    \draw[link] (course)   -- node[card, below=2pt, pos=0.45] {N} (teaching);
+    \draw[link] (teaching) -- node[card, below=2pt, pos=0.55] {M} (faculty);
+\end{tikzpicture}%
+}
+\end{center}
+\noindent\textit{Note: Underlined attributes are primary keys. Foreign keys (\texttt{dno} in \texttt{Student}, \texttt{Faculty}, \texttt{Course}; and \texttt{sid}, \texttt{cid}, \texttt{f\_id} in \texttt{Register}, \texttt{Teaching}) are represented via the relationships above and realized in the relational tables below. \texttt{Hostel} is standalone as no relationship is specified.}
+
+\subsection*{2. Answers}
+
+\subsubsection*{(i) Create the following tables}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 CREATE TABLE Department (
     dno INT PRIMARY KEY,
     dname VARCHAR(50) NOT NULL UNIQUE
 );
 
--- 2. Student table (referencing Department)
 CREATE TABLE Student (
     sid INT PRIMARY KEY,
     sname VARCHAR(50) NOT NULL,
-    sex CHAR(1) CHECK (sex IN ('M', 'F', 'O')),
+    sex CHAR(1) NOT NULL CHECK (sex IN ('M', 'F', 'O')),
     dob DATE NOT NULL,
-    dno INT,
+    dno INT NOT NULL,
     FOREIGN KEY (dno) REFERENCES Department(dno)
 );
 
--- 3. Faculty table (referencing Department)
 CREATE TABLE Faculty (
     f_id INT PRIMARY KEY,
     fname VARCHAR(50) NOT NULL,
-    designation VARCHAR(50) DEFAULT 'Assistant Professor',
-    salary DECIMAL(10, 2) CHECK (salary > 0),
-    dno INT,
+    designation VARCHAR(50) NOT NULL DEFAULT 'Assistant Professor',
+    salary DECIMAL(10,2) NOT NULL CHECK (salary > 0),
+    dno INT NOT NULL,
     FOREIGN KEY (dno) REFERENCES Department(dno)
 );
 
--- 4. Course table (referencing Department)
 CREATE TABLE Course (
     cid INT PRIMARY KEY,
     cname VARCHAR(50) NOT NULL UNIQUE,
-    credits INT CHECK (credits BETWEEN 1 AND 6),
-    dno INT,
+    credits INT NOT NULL CHECK (credits BETWEEN 1 AND 6),
+    dno INT NOT NULL,
     FOREIGN KEY (dno) REFERENCES Department(dno)
 );
 
--- 5. Register table (composite primary key and foreign keys)
 CREATE TABLE Register (
-    sid INT,
-    cid INT,
-    sem INT DEFAULT 1,
-    PRIMARY KEY (sid, cid),
+    sid INT NOT NULL,
+    cid INT NOT NULL,
+    sem INT NOT NULL DEFAULT 1 CHECK (sem > 0),
+    PRIMARY KEY (sid, cid, sem),
     FOREIGN KEY (sid) REFERENCES Student(sid),
     FOREIGN KEY (cid) REFERENCES Course(cid)
 );
 
--- 6. Teaching table (composite primary key and foreign keys)
 CREATE TABLE Teaching (
-    f_id INT,
-    cid INT,
-    sem INT DEFAULT 1,
-    PRIMARY KEY (f_id, cid),
+    f_id INT NOT NULL,
+    cid INT NOT NULL,
+    sem INT NOT NULL DEFAULT 1 CHECK (sem > 0),
+    PRIMARY KEY (f_id, cid, sem),
     FOREIGN KEY (f_id) REFERENCES Faculty(f_id),
     FOREIGN KEY (cid) REFERENCES Course(cid)
 );
 
--- 7. Hostel table
 CREATE TABLE Hostel (
     hid INT PRIMARY KEY,
     hname VARCHAR(50) NOT NULL UNIQUE,
-    seats INT DEFAULT 100 CHECK (seats > 0)
+    seats INT NOT NULL DEFAULT 100 CHECK (seats > 0)
 );
 \end{lstlisting}
 
-\vspace{0.2cm}
+\subsubsection*{(ii) Include the necessary constraints}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+-- PRIMARY KEY, NOT NULL, and UNIQUE constraints
+CREATE TABLE Department (
+    dno INT PRIMARY KEY,
+    dname VARCHAR(50) NOT NULL UNIQUE
+);
 
-\subsection*{2. Schema Inspection \& Dynamic Alteration}
+-- DEFAULT and CHECK constraints
+CREATE TABLE Faculty (
+    f_id INT PRIMARY KEY,
+    fname VARCHAR(50) NOT NULL,
+    designation VARCHAR(50) NOT NULL DEFAULT 'Assistant Professor',
+    salary DECIMAL(10,2) NOT NULL CHECK (salary > 0),
+    dno INT NOT NULL,
+    FOREIGN KEY (dno) REFERENCES Department(dno)
+);
 
-\subsubsection*{SQL Query}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Displaying tables, inspecting schemas, and altering table structure}]
--- Display all created tables in college database
+-- Composite PRIMARY KEY, DEFAULT, and CHECK constraints
+CREATE TABLE Register (
+    sid INT NOT NULL,
+    cid INT NOT NULL,
+    sem INT NOT NULL DEFAULT 1 CHECK (sem > 0),
+    PRIMARY KEY (sid, cid, sem),
+    FOREIGN KEY (sid) REFERENCES Student(sid),
+    FOREIGN KEY (cid) REFERENCES Course(cid)
+);
+\end{lstlisting}
+
+\subsubsection*{(iii) Create a database named \texttt{college}}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+CREATE DATABASE college;
+\end{lstlisting}
+
+\subsubsection*{(iv) Use \texttt{college} as the current database}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+USE college;
+\end{lstlisting}
+
+\subsubsection*{(v) Display all the tables in the \texttt{college} database}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 SHOW TABLES;
+\end{lstlisting}
 
--- Inspect schema definitions and constraints
-DESCRIBE Department;
-DESCRIBE Student;
-DESCRIBE Faculty;
-DESCRIBE Course;
-DESCRIBE Register;
-DESCRIBE Teaching;
-DESCRIBE Hostel;
+\subsubsection*{(vi) Describe the structure of all tables}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+DESC Department;
+DESC Student;
+DESC Faculty;
+DESC Course;
+DESC Register;
+DESC Teaching;
+DESC Hostel;
+\end{lstlisting}
 
--- Dynamically alter Student table to add grade column
+\subsubsection*{(vii) Modify the \texttt{Student} table to add a new field `grade'}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 ALTER TABLE Student ADD COLUMN grade CHAR(2);
+DESC Student;
 \end{lstlisting}
 
 \newpage
@@ -182,110 +321,175 @@ ALTER TABLE Student ADD COLUMN grade CHAR(2);
 \vspace{0.35cm}
 
 \subsection*{Question / Problem Statement}
-Consider the database for a banking enterprise. Design and implement the relational database schema using Data Definition Language (DDL) commands in MySQL:
+Consider the database for a banking enterprise. Write the SQL queries for the following:
 \begin{enumerate}[noitemsep,topsep=2pt]
-    \item[(i)] Create the database \texttt{bank} and select it as the active database context.
-    \item[(ii)] Create the following relational tables with their integrity constraints: \texttt{customer}, \texttt{Bank\_brn}, \texttt{Deposit}, \texttt{Loan}, \texttt{Accounts\_in}, \texttt{depositor}, and \texttt{borrower}.
-    \item[(iii)] Enforce primary key, foreign key, not null, check, and default constraints.
-    \item[(iv)] Display all tables in the database using \texttt{SHOW TABLES;}.
-    \item[(v)] Describe the schema structure of all tables using \texttt{DESCRIBE}.
-    \item[(vi)] Remove the relational tables from the database using \texttt{DROP TABLE}.
+    \item[(i)] Create a database named \texttt{bank}.
+    \item[(ii)] Use \texttt{bank} as the current database.
+    \item[(iii)] Create the following tables:
+    \begin{center}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Table} & \textbf{Attributes} \\ \hline
+        \texttt{Customer} & \texttt{cid, cname, loc, sex, dob} \\ \hline
+        \texttt{Bank\_brn} & \texttt{bcode, bloc, bstate} \\ \hline
+        \texttt{Deposit} & \texttt{Dacno, dtype, ddate, damt} \\ \hline
+        \texttt{Loan} & \texttt{Lacno, ltype, ldate, lamt} \\ \hline
+        \texttt{Accounts\_in} & \texttt{Bcode, cid} \\ \hline
+        \texttt{Depositor} & \texttt{cid, dacno} \\ \hline
+        \texttt{Borrower} & \texttt{cid, lacno} \\ \hline
+    \end{tabular}
+    \end{center}
+    \item[(iv)] Include necessary constraints.
+    \item[(v)] Display all the tables in the \texttt{bank} database.
+    \item[(vi)] Describe the structure of all tables.
+    \item[(vii)] Delete tables.
 \end{enumerate}
 
-\subsection*{1. Database \& Table Creation with Integrity Constraints}
+\subsection*{Answers}
 
-\subsubsection*{SQL Query}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Creating bank database and relational tables with integrity constraints}]
--- Create and select bank database
+\subsubsection*{(i) Create a database named \texttt{bank}}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 CREATE DATABASE bank;
+\end{lstlisting}
+
+\subsubsection*{(ii) Use \texttt{bank} as the current database}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 USE bank;
+\end{lstlisting}
 
--- 1. customer table
-CREATE TABLE customer (
-    cid INT PRIMARY KEY,
-    cname VARCHAR(50) NOT NULL,
-    loc VARCHAR(50) NOT NULL,
-    sex CHAR(1) CHECK (sex IN ('M', 'F', 'O')),
-    dob DATE NOT NULL
+\subsubsection*{(iii) Create the following tables}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+CREATE TABLE Customer (
+    cid INT,
+    cname VARCHAR(50),
+    loc VARCHAR(50),
+    sex CHAR(1),
+    dob DATE
 );
 
--- 2. Bank_brn table
 CREATE TABLE Bank_brn (
-    bcode INT PRIMARY KEY,
-    bloc VARCHAR(50) NOT NULL,
-    bsate VARCHAR(50) NOT NULL
+    bcode INT,
+    bloc VARCHAR(50),
+    bstate VARCHAR(50)
 );
 
--- 3. Deposit table
 CREATE TABLE Deposit (
-    Dacno INT PRIMARY KEY,
-    dtype VARCHAR(50) DEFAULT 'Savings',
-    ddate DATE NOT NULL,
-    damt DECIMAL(10, 2) CHECK (damt >= 0)
+    Dacno INT,
+    dtype VARCHAR(50),
+    ddate DATE,
+    damt DECIMAL(10,2)
 );
 
--- 4. Loan table
 CREATE TABLE Loan (
-    Lacno INT PRIMARY KEY,
-    ltype VARCHAR(30) NOT NULL,
-    ldate DATE NOT NULL,
-    lamt DECIMAL(12, 2) CHECK (lamt > 0)
+    Lacno INT,
+    ltype VARCHAR(30),
+    ldate DATE,
+    lamt DECIMAL(12,2)
 );
 
--- 5. Accounts_in table (composite PK, FK referencing Bank_brn and customer)
 CREATE TABLE Accounts_in (
     Bcode INT,
-    cid INT,
-    PRIMARY KEY (Bcode, cid),
-    FOREIGN KEY (Bcode) REFERENCES Bank_brn(bcode),
-    FOREIGN KEY (cid) REFERENCES customer(cid)
+    cid INT
 );
 
--- 6. depositor table (composite PK, FK referencing customer and Deposit)
-CREATE TABLE depositor (
+CREATE TABLE Depositor (
     cid INT,
-    dacno INT,
-    PRIMARY KEY (cid, dacno),
-    FOREIGN KEY (cid) REFERENCES customer(cid),
-    FOREIGN KEY (dacno) REFERENCES Deposit(Dacno)
+    dacno INT
 );
 
--- 7. borrower table (composite PK, FK referencing customer and Loan)
-CREATE TABLE borrower (
+CREATE TABLE Borrower (
     cid INT,
-    lacno INT,
-    PRIMARY KEY (cid, lacno),
-    FOREIGN KEY (cid) REFERENCES customer(cid),
-    FOREIGN KEY (lacno) REFERENCES Loan(Lacno)
+    lacno INT
 );
 \end{lstlisting}
 
-\vspace{0.2cm}
+\subsubsection*{(iv) Include necessary constraints}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ALTER TABLE Customer
+    MODIFY cid INT NOT NULL,
+    MODIFY cname VARCHAR(50) NOT NULL,
+    MODIFY loc VARCHAR(50) NOT NULL DEFAULT 'Guwahati',
+    MODIFY sex CHAR(1) NOT NULL,
+    MODIFY dob DATE NOT NULL,
+    ADD PRIMARY KEY (cid),
+    ADD CONSTRAINT chk_customer_sex CHECK (sex IN ('M', 'F', 'O'));
 
-\subsection*{2. Schema Inspection \& Table Destruction Commands}
+ALTER TABLE Bank_brn
+    MODIFY bcode INT NOT NULL,
+    MODIFY bloc VARCHAR(50) NOT NULL,
+    MODIFY bstate VARCHAR(50) NOT NULL,
+    ADD PRIMARY KEY (bcode);
 
-\subsubsection*{SQL Query}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Inspecting schema definitions and dropping tables}]
--- Display all created tables in bank database
+ALTER TABLE Deposit
+    MODIFY Dacno INT NOT NULL,
+    MODIFY dtype VARCHAR(50) NOT NULL DEFAULT 'Savings',
+    MODIFY ddate DATE NOT NULL,
+    MODIFY damt DECIMAL(10,2) NOT NULL,
+    ADD PRIMARY KEY (Dacno),
+    ADD CONSTRAINT chk_deposit_amt CHECK (damt >= 0);
+
+ALTER TABLE Loan
+    MODIFY Lacno INT NOT NULL,
+    MODIFY ltype VARCHAR(30) NOT NULL DEFAULT 'Personal Loan',
+    MODIFY ldate DATE NOT NULL,
+    MODIFY lamt DECIMAL(12,2) NOT NULL,
+    ADD PRIMARY KEY (Lacno),
+    ADD CONSTRAINT chk_loan_amt CHECK (lamt > 0);
+
+ALTER TABLE Accounts_in
+    MODIFY Bcode INT NOT NULL,
+    MODIFY cid INT NOT NULL,
+    ADD PRIMARY KEY (Bcode, cid),
+    ADD CONSTRAINT fk_acc_branch FOREIGN KEY (Bcode) REFERENCES Bank_brn(bcode),
+    ADD CONSTRAINT fk_acc_cust FOREIGN KEY (cid) REFERENCES Customer(cid);
+
+ALTER TABLE Depositor
+    MODIFY cid INT NOT NULL,
+    MODIFY dacno INT NOT NULL,
+    ADD PRIMARY KEY (cid, dacno),
+    ADD CONSTRAINT fk_dep_cust FOREIGN KEY (cid) REFERENCES Customer(cid),
+    ADD CONSTRAINT fk_dep_acc FOREIGN KEY (dacno) REFERENCES Deposit(Dacno);
+
+ALTER TABLE Borrower
+    MODIFY cid INT NOT NULL,
+    MODIFY lacno INT NOT NULL,
+    ADD PRIMARY KEY (cid, lacno),
+    ADD CONSTRAINT fk_bor_cust FOREIGN KEY (cid) REFERENCES Customer(cid),
+    ADD CONSTRAINT fk_bor_loan FOREIGN KEY (lacno) REFERENCES Loan(Lacno);
+\end{lstlisting}
+
+\subsubsection*{(v) Display all the tables in the \texttt{bank} database}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 SHOW TABLES;
+\end{lstlisting}
 
--- Inspect schema definitions and constraints
-DESCRIBE customer;
-DESCRIBE Bank_brn;
-DESCRIBE Deposit;
-DESCRIBE Accounts_in;
-DESCRIBE Loan;
-DESCRIBE depositor;
-DESCRIBE borrower;
+\subsubsection*{(vi) Describe the structure of all tables}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+DESC Customer;
+DESC Bank_brn;
+DESC Deposit;
+DESC Loan;
+DESC Accounts_in;
+DESC Depositor;
+DESC Borrower;
+\end{lstlisting}
 
--- Drop relational tables in referential integrity order
-DROP TABLE borrower;
-DROP TABLE depositor;
+\subsubsection*{(vii) Delete all the tables}
+\nopagebreak
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+DROP TABLE Depositor;
+DROP TABLE Borrower;
 DROP TABLE Accounts_in;
-DROP TABLE Loan;
 DROP TABLE Deposit;
+DROP TABLE Loan;
+DROP TABLE Customer;
 DROP TABLE Bank_brn;
-DROP TABLE customer;
 \end{lstlisting}
 
 \newpage

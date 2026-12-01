@@ -1,0 +1,314 @@
+% =========================================================================
+% EXPERIMENT 3 - PROBLEM 1: COLLEGE DATABASE DML
+% =========================================================================
+\label{exp:dml}
+\label{exp:dml_prob1}
+\noindent
+\begin{center}
+    {\LARGE \textbf{DBMS LABORATORY PRACTICAL}}\\[0.25cm]
+    \textbf{Practical No.:} 3 (Problem 1) \hfill \textbf{Date:} 13/10/2026 \hfill \textbf{Page No.:} \thepage
+\end{center}
+\vspace{-0.2cm}
+\hrule
+\vspace{0.35cm}
+
+\subsection*{Question / Problem Statement}
+Consider the database for a college. Populate and query records using Data Manipulation Language (DML) commands in MySQL:
+\begin{enumerate}[noitemsep,topsep=2pt]
+    \item[(i)] Insert at least 5 tuples into each relational table.
+    \item[(ii)] List the details of students in ascending order of date of birth.
+    \item[(iii)] Display the details of students from the Computer department.
+    \item[(iv)] List the faculties in descending order of salary.
+    \item[(v)] Display the total number of students in each department.
+    \item[(vi)] Display the total number of faculties in each department with salary greater than 25000.
+\end{enumerate}
+
+\subsection*{1. Inserting Tuples into Relational Tables}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Populating sample records into all college database tables}]
+USE college;
+
+-- (i) Insert at least 5 tuples into each relational table
+INSERT INTO Department VALUES
+(1, 'Computer'), (2, 'Electronics'), (3, 'Mechanical'), (4, 'Civil'), (5, 'Electrical');
+INSERT INTO Student (sid, sname, sex, dob, dno, grade) VALUES
+(101, 'Aarav', 'M', '2004-03-15', 1, 'A'), (102, 'Priya', 'F', '2003-11-02', 1, 'A+'),
+(103, 'Rohan', 'M', '2005-01-20', 2, 'B'), (104, 'Sneha', 'F', '2004-07-19', 3, 'A'),
+(105, 'Vikram', 'M', '2003-05-10', 1, 'B+');
+INSERT INTO Faculty VALUES
+(201, 'Dr. Sharma', 'Professor', 85000.00, 1),
+(202, 'Prof. Das', 'Associate Professor', 65000.00, 1),
+(203, 'Prof. Kalita', 'Assistant Professor', 45000.00, 2),
+(204, 'Mr. Baruah', 'Lecturer', 22000.00, 3),
+(205, 'Dr. Deka', 'Professor', 90000.00, 2);
+INSERT INTO Course VALUES
+(301, 'DBMS', 4, 1), (302, 'Operating Systems', 4, 1),
+(303, 'Digital Electronics', 3, 2), (304, 'Thermodynamics', 4, 3),
+(305, 'Structural Analysis', 3, 4);
+INSERT INTO Register VALUES
+(101, 301, 5), (102, 301, 5), (103, 303, 3), (104, 304, 5), (105, 302, 5);
+INSERT INTO Teaching VALUES
+(201, 301, 5), (202, 302, 5), (203, 303, 3), (204, 304, 5), (205, 303, 3);
+INSERT INTO Hostel VALUES
+(1, 'Brahmaputra Hostel', 250), (2, 'Kameng Hostel', 200),
+(3, 'Manas Hostel', 180), (4, 'Subansiri Hostel', 220), (5, 'Dhansiri Hostel', 150);
+\end{lstlisting}
+
+\newpage
+
+\subsection*{2. Selective Retrieval, Sorting, Filtering, and Group Aggregations}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Executing sorting, departmental join, and group aggregations}]
+-- (ii) List details of students in ascending order of date of birth
+SELECT * FROM Student ORDER BY dob ASC;
+
+-- (iii) Display details of students from Computer department
+SELECT s.* FROM Student s
+INNER JOIN Department d ON s.dno = d.dno
+WHERE d.dname = 'Computer';
+
+-- (iv) List faculties in descending order of salary
+SELECT * FROM Faculty ORDER BY salary DESC;
+
+-- (v) Display total number of students in each department (including zero-count departments)
+SELECT d.dno, d.dname, COUNT(s.sid) AS total_students
+FROM Department d
+LEFT JOIN Student s ON d.dno = s.dno
+GROUP BY d.dno, d.dname;
+
+-- (vi) Display total number of faculties in each department with salary > 25000
+SELECT d.dno, d.dname, COUNT(f.f_id) AS total_faculties
+FROM Department d
+LEFT JOIN Faculty f ON d.dno = f.dno AND f.salary > 25000
+GROUP BY d.dno, d.dname;
+\end{lstlisting}
+
+\subsubsection*{Output Screenshot}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=7.5cm,keepaspectratio]{Exp3-prob1-01.png}
+    \caption{Populating tuples into Student, Faculty, Course, Register, Teaching, and Hostel tables.}
+    \label{fig:exp3_insert}
+\end{figure}
+
+\newpage
+
+\subsubsection*{Output Screenshot (Cont.)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=7.8cm,keepaspectratio]{Exp3-prob1-02.png}
+    \caption{Execution of date of birth sorting, Computer department join query, and faculty salary sorting.}
+    \label{fig:exp3_query1}
+\end{figure}
+
+\vspace{0.2cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=7.8cm,keepaspectratio]{Exp3-prob1-03.png}
+    \caption{Grouped aggregate queries computing student counts and faculty counts with salary $> 25000$.}
+    \label{fig:exp3_query2}
+\end{figure}
+
+\vspace{0.25cm}
+\noindent\textbf{Result / Observation:}\quad The Data Manipulation Language (DML) commands for the College database were executed successfully in MySQL. Tuples were populated into all relational tables, records were sorted and filtered using joins, and grouped aggregate summaries were computed using \texttt{COUNT()} and \texttt{GROUP BY}.
+
+\newpage
+
+% =========================================================================
+% EXPERIMENT 3 - PROBLEM 2: BANKING ENTERPRISE DATABASE DML
+% =========================================================================
+\label{exp:dml_prob2}
+\noindent
+\begin{center}
+    {\LARGE \textbf{DBMS LABORATORY PRACTICAL}}\\[0.25cm]
+    \textbf{Practical No.:} 3 (Problem 2) \hfill \textbf{Date:} 13/10/2026 \hfill \textbf{Page No.:} \thepage
+\end{center}
+\vspace{-0.2cm}
+\hrule
+\vspace{0.35cm}
+
+\subsection*{Question / Problem Statement}
+Consider the database for a banking enterprise. Write and execute Data Manipulation Language (DML) commands in MySQL:
+\begin{enumerate}[noitemsep,topsep=2pt]
+    \item[(i)]  Insert at least 5 tuples in each table
+    \item[(ii)] Display the branch details.
+    \item[(iii)] List the customers of `Mumbai' city.
+    \item[(iv)] List the male customers of `Kolkata' city.
+    \item[(v)] List the states having more than one branch.
+    \item[(vi)] List the deposit schemes provided by the bank to the customers.
+    \item[(vii)] Delete the entire content of any table.
+\end{enumerate}
+
+\subsection*{1. Schema Setup \& Table Creation}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Re-creating banking relational tables with entity and referential constraints}]
+USE bank;
+
+-- Drop existing tables in child-to-parent order before re-creating
+DROP TABLE IF EXISTS borrower;
+DROP TABLE IF EXISTS depositor;
+DROP TABLE IF EXISTS Accounts_in;
+DROP TABLE IF EXISTS Loan;
+DROP TABLE IF EXISTS Deposit;
+DROP TABLE IF EXISTS Bank_brn;
+DROP TABLE IF EXISTS customer;
+
+-- Re-create relational tables adhering to integrity constraints
+CREATE TABLE customer (
+    cid INT PRIMARY KEY,
+    cname VARCHAR(50) NOT NULL,
+    loc VARCHAR(50) NOT NULL,
+    sex CHAR(1) NOT NULL CHECK (sex IN ('M', 'F', 'O')),
+    dob DATE NOT NULL
+);
+CREATE TABLE Bank_brn (
+    bcode INT PRIMARY KEY,
+    bloc VARCHAR(50) NOT NULL,
+    bsate VARCHAR(50) NOT NULL
+);
+CREATE TABLE Deposit (
+    Dacno INT PRIMARY KEY,
+    dtype VARCHAR(50) NOT NULL DEFAULT 'Savings',
+    ddate DATE NOT NULL,
+    damt DECIMAL(10,2) NOT NULL CHECK (damt >= 0)
+);
+CREATE TABLE Loan (
+    Lacno INT PRIMARY KEY,
+    ltype VARCHAR(30) NOT NULL,
+    ldate DATE NOT NULL,
+    lamt DECIMAL(12,2) NOT NULL CHECK (lamt > 0)
+);
+CREATE TABLE Accounts_in (
+    Bcode INT NOT NULL,
+    cid INT NOT NULL,
+    PRIMARY KEY (Bcode, cid),
+    FOREIGN KEY (Bcode) REFERENCES Bank_brn(bcode),
+    FOREIGN KEY (cid) REFERENCES customer(cid)
+);
+CREATE TABLE depositor (
+    cid INT NOT NULL,
+    dacno INT NOT NULL,
+    PRIMARY KEY (cid, dacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (dacno) REFERENCES Deposit(Dacno)
+);
+CREATE TABLE borrower (
+    cid INT NOT NULL,
+    lacno INT NOT NULL,
+    PRIMARY KEY (cid, lacno),
+    FOREIGN KEY (cid) REFERENCES customer(cid),
+    FOREIGN KEY (lacno) REFERENCES Loan(Lacno)
+);
+\end{lstlisting}
+
+\newpage
+
+\subsection*{2. Tuple Insertion and DML Query Operations}
+
+\subsubsection*{SQL Query}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,caption={Populating records, conditional filtering, grouped aggregations, and deletion}]
+-- (i) Insert at least 5 tuples into each relational table
+INSERT INTO customer VALUES
+(1, 'Rahul', 'Mumbai', 'M', '1990-04-12'),
+(2, 'Ananya', 'Mumbai', 'F', '1995-08-23'),
+(3, 'Sourav', 'Kolkata', 'M', '1988-12-05'),
+(4, 'Arjun', 'Kolkata', 'M', '1992-06-18'),
+(5, 'Meera', 'Chennai', 'F', '1998-01-30');
+INSERT INTO Bank_brn VALUES
+(10, 'Andheri', 'Maharashtra'), (20, 'Bandra', 'Maharashtra'),
+(30, 'Salt Lake', 'West Bengal'), (40, 'Adyar', 'Tamil Nadu'),
+(50, 'Connaught Place', 'Delhi');
+INSERT INTO Deposit VALUES
+(1001, 'Savings', '2023-01-15', 50000.00),
+(1002, 'Fixed Deposit', '2023-02-20', 200000.00),
+(1003, 'Recurring Deposit', '2023-03-10', 15000.00),
+(1004, 'Savings', '2023-05-05', 75000.00),
+(1005, 'Current', '2023-07-12', 120000.00);
+INSERT INTO Loan VALUES
+(2001, 'Home Loan', '2022-06-01', 2500000.00),
+(2002, 'Car Loan', '2023-01-10', 600000.00),
+(2003, 'Education Loan', '2021-08-15', 400000.00),
+(2004, 'Personal Loan', '2023-04-20', 150000.00),
+(2005, 'Home Loan', '2022-11-11', 3000000.00);
+INSERT INTO Accounts_in VALUES
+(10, 1), (20, 2), (30, 3), (30, 4), (40, 5);
+INSERT INTO depositor VALUES
+(1, 1001), (2, 1002), (3, 1003), (4, 1004), (5, 1005);
+INSERT INTO borrower VALUES
+(1, 2001), (2, 2002), (3, 2003), (4, 2004), (5, 2005);
+
+-- (ii) Display the branch details
+SELECT * FROM Bank_brn;
+-- (iii) List the customers of 'Mumbai' city
+SELECT * FROM customer WHERE loc = 'Mumbai';
+-- (iv) List the male customers of 'Kolkata' city
+SELECT * FROM customer WHERE loc = 'Kolkata' AND sex = 'M';
+-- (v) List the state having more than one branch
+SELECT bsate, COUNT(bcode) AS branch_count
+FROM Bank_brn GROUP BY bsate HAVING COUNT(bcode) > 1;
+-- (vi) List the deposit schemes provided by the bank to the customers
+SELECT DISTINCT d.dtype AS deposit_scheme
+FROM Deposit d
+INNER JOIN depositor dp ON d.Dacno = dp.dacno;
+-- (vii) Delete the entire content of any table (removes all rows while preserving structure)
+DELETE FROM borrower;
+\end{lstlisting}
+
+\newpage
+
+\subsubsection*{Output Screenshot}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=8.0cm,keepaspectratio]{Exp3-prob2-01.png}
+    \caption{Creation of \texttt{customer}, \texttt{Bank\_brn}, \texttt{Deposit}, and \texttt{Loan} tables with constraints.}
+    \label{fig:exp3_prob2_schema1}
+\end{figure}
+
+\vspace{0.2cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=8.0cm,keepaspectratio]{Exp3-prob2-02.png}
+    \caption{Creation of junction tables (\texttt{Accounts\_in}, \texttt{depositor}, \texttt{borrower}) and verifying via \texttt{SHOW TABLES}.}
+    \label{fig:exp3_prob2_schema2}
+\end{figure}
+
+\newpage
+
+\subsubsection*{Output Screenshot (Cont.)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=8.0cm,keepaspectratio]{Exp3-prob2-03.png}
+    \caption{Populating sample records into \texttt{customer}, \texttt{Bank\_brn}, \texttt{Deposit}, \texttt{Loan}, \texttt{Accounts\_in}, and \texttt{depositor}.}
+    \label{fig:exp3_prob2_insert}
+\end{figure}
+
+\vspace{0.2cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=8.0cm,keepaspectratio]{Exp3-prob2-04.png}
+    \caption{Populating \texttt{borrower}, branch details retrieval, filtering Mumbai customers, Kolkata male customers, and multi-branch states.}
+    \label{fig:exp3_prob2_query1}
+\end{figure}
+
+\newpage
+
+\subsubsection*{Output Screenshot (Cont.)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=9.2cm,keepaspectratio]{Exp3-prob2-05.png}
+    \caption{Retrieval of unique deposit schemes via \texttt{DISTINCT} and deletion of records from \texttt{borrower} table using \texttt{DELETE}.}
+    \label{fig:exp3_prob2_query2}
+\end{figure}
+
+\vspace{0.35cm}
+\noindent\textbf{Result / Observation:}\quad The Data Manipulation Language (DML) commands for the Banking Enterprise database were executed successfully in MySQL. All relational tables were created and populated with sample tuples, queries were executed to inspect branch information, conditional filtering selected specific city and gender subsets, grouped aggregation with \texttt{HAVING} identified states with multiple branches, distinct deposit products were listed, and complete record deletion via \texttt{DELETE} (which removes all rows while preserving the table structure) was verified.
